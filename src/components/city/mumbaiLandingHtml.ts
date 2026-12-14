@@ -104,8 +104,8 @@ export const MUMBAI_LANDING_HTML = `
   <!-- 4. WARM CREAM EDITORIAL & COMPARISON SECTIONS (Sections A - D)        -->
   <!-- ===================================================================== -->
   <!--CITY_GUIDE-->
-  <section id="about-pajasa" class="pt-16 pb-0 lg:pt-24 lg:pb-0 bg-[#F7F4EE] border-t border-[#E6E1D6]">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+  <section id="about-pajasa" class="-mt-6 sm:-mt-8 pb-0 bg-[#FAFAF8]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 lg:space-y-10">
 
       <div>
         <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#3F3F3F] tracking-tight">
@@ -391,7 +391,7 @@ export const MUMBAI_LANDING_HTML = `
         </div>
 
         <!-- Business parks and offices near our Mumbai apartments -->
-        <div class="mt-12">
+        <div class="mt-8">
           <h2 class="font-display font-extrabold text-xl sm:text-2xl text-[#3F3F3F] tracking-tight">
             Business parks and offices near our Mumbai apartments
           </h2>
@@ -418,7 +418,7 @@ export const MUMBAI_LANDING_HTML = `
 
   <!-- ===================================================================== -->
   <!-- SECTION E: APARTMENT TYPES AND WHAT THEY COST -->
-  <section class="pt-8 pb-16 lg:pt-8 lg:pb-20 bg-[#F8F7F4] border-t border-b border-[#E6E1D6]">
+  <section class="pt-8 pb-8 lg:pt-10 lg:pb-10 bg-[#F8F7F4] border-t border-b border-[#E6E1D6]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-[#292929]">
         Serviced Apartment Types and Nightly Rates in Mumbai
@@ -535,8 +535,8 @@ export const MUMBAI_LANDING_HTML = `
   <!-- ===================================================================== -->
   <!-- SECTION F: CORPORATE, TIERS & RELOCATION STAYS (Warm Cream #F7F4EE)   -->
   <!-- ===================================================================== -->
-  <section class="pt-16 pb-8 lg:pt-24 lg:pb-12 bg-[#F7F4EE]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20">
+  <section class="pt-8 pb-0 lg:pt-10 bg-[#F7F4EE]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 lg:space-y-10">
 
       <!-- Corporate service apartments in Mumbai -->
       <div>
@@ -665,7 +665,7 @@ export const MUMBAI_LANDING_HTML = `
   <!-- ===================================================================== -->
   <!-- 5. HOW TO BOOK SERVICE APARTMENTS IN MUMBAI MONTHLY BASIS (6 Cards)   -->
   <!-- ===================================================================== -->
-  <section class="pt-8 pb-16 lg:pt-12 lg:pb-20 bg-[#F7F4EE] text-[#3F3F3F]">
+  <section class="pt-8 pb-16 lg:pt-10 lg:pb-20 bg-[#F7F4EE] text-[#3F3F3F]">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center max-w-6xl mx-auto mb-14">
         <span class="text-xs font-bold uppercase tracking-widest text-[#F59A16]">SIMPLE 6-STEP PROCESS</span>
