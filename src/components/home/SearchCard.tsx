@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { BedDouble, Building2, Check, MapPin, Search, X } from 'lucide-react';
+import { BedDouble, Building2, Check, Loader2, MapPin, Search, X } from 'lucide-react';
 import type { BackendCity } from '@/lib/api';
 import { areaPath, areaSlug } from '@/lib/areaLinks';
 import { areaDisplayName } from '@/lib/propertyAreas';
@@ -202,6 +202,8 @@ export function SearchCard({
   const [location, setLocation] = useState(initialArea);
   const [aptType, setAptType] = useState('');
   const [availableCities, setAvailableCities] = useState<BackendCity[]>([]);
+  // Server-rendered listing pages can take a moment; show progress so one click is enough.
+  const [isSearching, startSearch] = useTransition();
 
   useEffect(() => {
     let cancelled = false;
@@ -245,7 +247,8 @@ export function SearchCard({
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!cityUri) return router.push('/properties');
+    if (isSearching) return;
+    if (!cityUri) return startSearch(() => router.push('/properties'));
     const q = new URLSearchParams();
     if (aptType) q.set('type', aptType);
     const qs = q.toString() ? `?${q}` : '';
@@ -253,7 +256,7 @@ export function SearchCard({
       ? (isInitialCity && location === initialArea && initialAreaHref)
         || (cityCountryCode === 'in' && citySlug ? areaPath(citySlug, location) : `/${cityUri}/${areaSlug(location)}/`)
       : `/${cityUri}/`;
-    router.push(`${target}${qs}`);
+    startSearch(() => router.push(`${target}${qs}`));
   };
 
   return (
@@ -319,10 +322,12 @@ export function SearchCard({
 
       <button
         type="submit"
-        className="w-full px-6 py-3 sm:py-3.5 rounded-full bg-[#F59A16] hover:bg-[#e08a0b] text-[#1f1f1f] font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+        disabled={isSearching}
+        aria-busy={isSearching}
+        className="w-full px-6 py-3 sm:py-3.5 rounded-full bg-[#F59A16] hover:bg-[#e08a0b] text-[#1f1f1f] font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:cursor-wait disabled:opacity-80"
       >
-        <Search className="w-4 h-4" />
-        <span>Search</span>
+        {isSearching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
+        <span>{isSearching ? 'Searching…' : 'Search'}</span>
       </button>
     </form>
   );

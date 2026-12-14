@@ -385,23 +385,31 @@ export function CityEnquiry({ cityName, areaName }: { cityName: string; areaName
   const location = areaName ? `${areaName}, ${cityName}` : cityName;
 
   return (
-    <section id="enquire" aria-labelledby="quote-heading" className="scroll-mt-28 border-t border-[#E8E8E8] bg-[#F5F1E8] py-10 sm:py-14">
-      <div className={`${wrap} grid items-center gap-7 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16`}>
+    <section id="enquire" aria-labelledby="quote-heading" className="scroll-mt-28 border-t border-[#E8E8E8] bg-[#FBF8F3] py-12 sm:py-16">
+      <div className={`${wrap} grid items-center gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-14`}>
         <div>
-          <h2 id="quote-heading" className="max-w-md text-2xl font-extrabold leading-tight text-[#3F3F3F] sm:text-3xl">
-            Request a corporate quote for {location}
+          <div className="flex items-center" aria-hidden="true">
+            <span className="rounded-full border-2 border-[#F59A16] px-4 py-1.5 text-sm font-bold text-[#1E3A4C] sm:text-base">Get in Touch</span>
+            <span className="h-0.5 w-24 bg-[#F59A16] sm:w-36" />
+          </div>
+          <h2 id="quote-heading" className="mt-5 max-w-lg text-3xl font-extrabold leading-[1.1] tracking-tight text-[#1E3A4C] sm:text-[2.6rem]">
+            Request a corporate quote for <span className="text-[#F59A16]">{location}</span>
           </h2>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-[#5F5F5F] sm:text-base">
-            Share your stay details and our team will help with available apartments and corporate rates.
+          <p className="mt-4 max-w-md text-base leading-relaxed text-[#1E3A4C]/85 sm:text-lg">
+            Share your requirements and get a customized quote for your business stay.
           </p>
-          <div className="mt-4 flex flex-col items-start gap-1 text-sm">
-            <a href="mailto:info@pajasaapartments.com" className="inline-flex min-h-10 max-w-full items-center gap-2.5 font-semibold text-[#3F3F3F] hover:underline">
-              <Mail aria-hidden="true" className="size-4 shrink-0 text-[#A15B00]" />
+          <div className="mt-6 flex flex-col items-start gap-2 border-l-2 border-[#F59A16] pl-4 sm:pl-5">
+            <a href="mailto:info@pajasaapartments.com" className="inline-flex min-h-12 max-w-full items-center gap-4 font-semibold text-[#1E3A4C] hover:text-[#A15B00] sm:text-lg">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#F5EBDC]">
+                <Mail aria-hidden="true" className="size-5 text-[#1E3A4C]" strokeWidth={2.25} />
+              </span>
               <span className="break-all sm:break-normal">info@pajasaapartments.com</span>
             </a>
-            <a href="tel:+917738777602" className="inline-flex min-h-10 items-center gap-2.5 font-semibold text-[#3F3F3F] hover:underline">
-              <Phone aria-hidden="true" className="size-4 shrink-0 text-[#A15B00]" />
-              +91 77387 77602
+            <a href="tel:+917738777602" className="inline-flex min-h-12 items-center gap-4 font-semibold text-[#1E3A4C] hover:text-[#A15B00] sm:text-lg">
+              <span className="grid size-12 shrink-0 place-items-center rounded-full bg-[#F5EBDC]">
+                <Phone aria-hidden="true" className="size-5 text-[#1E3A4C]" strokeWidth={2.25} />
+              </span>
+              +91 7738777602
             </a>
           </div>
         </div>
