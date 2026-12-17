@@ -42,6 +42,9 @@ export function CityLanding({ html, guide }: { html: string; guide: ReactNode })
     const routePage = Number(pager?.dataset.page) || 1;
     const totalCount = Number(pager?.dataset.total) || cards.length;
     const cityId = Number(pager?.dataset.cityId);
+    // Type the server already filtered the cards by (?type=), so no refetch is needed for it
+    const serverType = pager?.dataset.type || '';
+    const serverQuery = serverType ? `?type=${encodeURIComponent(serverType)}` : '';
     const cityName = (basePath.split('/')[2] || '').replace(/^./, (letter) => letter.toUpperCase());
     let filtered = false;
     let allCardsLoaded = false;
@@ -77,7 +80,8 @@ export function CityLanding({ html, guide }: { html: string; guide: ReactNode })
       const request = ++filterRequest;
       const area = areaFilter.value;
       const types = typeBoxes.filter((c) => c.checked).map((c) => c.value);
-      filtered = area !== 'ALL' || types.length > 0;
+      const serverState = area === 'ALL' && types.length === (serverType ? 1 : 0) && (types[0] || '') === serverType;
+      filtered = !serverState;
       if (filtered && !allCardsLoaded) {
         try {
           await ensureAllCards();
@@ -102,7 +106,7 @@ export function CityLanding({ html, guide }: { html: string; guide: ReactNode })
       badge.textContent = `Showing ${n} ${n === 1 ? 'Property' : 'Properties'}`;
       grid.classList.toggle('hidden', n === 0);
       empty.classList.toggle('hidden', n !== 0);
-      if (pager) pager.innerHTML = cityPagerHtml(basePath, current, totalPages);
+      if (pager) pager.innerHTML = cityPagerHtml(basePath, current, totalPages, filtered ? '' : serverQuery);
     };
     // Unfiltered: links load the real /page/N/ URL. Filtered: switch pages in place.
     const onPagerClick = (e: MouseEvent) => {

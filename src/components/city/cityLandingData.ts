@@ -173,15 +173,17 @@ export function buildCityLandingHtml(
   cityId?: number,
   totalCount = items.length,
   itemsArePage = false,
+  type = '',
 ): string {
   const cards = renderCityCards(items, city, itemsArePage ? undefined : page);
   const totalPages = Math.ceil(totalCount / PER_PAGE);
+  const query = type ? `?type=${encodeURIComponent(type)}` : '';
 
   const areas = propertyAreas(items, city);
   const typeBoxes = APARTMENT_TYPES.map(
     (t) => `
                 <label class="flex items-center gap-2.5 cursor-pointer hover:text-[#3F3F3F]">
-                  <input type="checkbox" value="${esc(t)}" class="apt-type-checkbox w-4 h-4 rounded border-slate-300 text-[#F59A16] focus:ring-[#F59A16]" />
+                  <input type="checkbox" value="${esc(t)}"${t === type ? ' checked' : ''} class="apt-type-checkbox w-4 h-4 rounded border-slate-300 text-[#F59A16] focus:ring-[#F59A16]" />
                   <span>${esc(t)}</span>
                 </label>`,
   );
@@ -190,7 +192,7 @@ export function buildCityLandingHtml(
   return linkOfficePills(linkAreaCardHeadings(linkAreaPills(template, city), city), city)
     .replace(
       '<!--CITY_CARDS-->',
-      cards + `\n          </div>\n          <div id="cityPagination" data-base="${esc(basePath)}" data-page="${page}" data-total="${n}" data-city-id="${cityId ?? ''}" class="mt-8">${cityPagerHtml(basePath, page, totalPages)}`,
+      cards + `\n          </div>\n          <div id="cityPagination" data-base="${esc(basePath)}" data-page="${page}" data-total="${n}" data-city-id="${cityId ?? ''}" data-type="${esc(type)}" class="mt-8">${cityPagerHtml(basePath, page, totalPages, query)}`,
     )
     .replaceAll('<!--CITY_AREAS-->', areas.map((a) => `\n                <option value="${esc(a)}">${esc(a)}</option>`).join(''))
     .replace('<!--CITY_TYPES-->', typeBoxes.join('') + '\n              ')

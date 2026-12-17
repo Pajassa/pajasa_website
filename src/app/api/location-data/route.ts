@@ -42,9 +42,10 @@ export async function GET(request: Request) {
       const cities = await fetchCities({ limit: 2000 });
       const city = cities.items.find((item) => item.id === cityId);
       if (!city) return Response.json({ items: [], total: 0 }, { status: 404 });
-      const properties = await fetchProperties({ city_id: cityId, limit: 1000, sort_by: 'source_order', include_children: true });
+      const properties = await fetchProperties({ city_id: cityId, limit: 1000, sort_by: 'source_order', include_children: true, revalidateSeconds: 300 });
       const items = listingsInLocation(properties.items, city);
-      return Response.json({ items, total: items.length });
+      // Let the CDN keep this for a few minutes: the full card list is large and slow to build
+      return Response.json({ items, total: items.length }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' } });
     }
     return Response.json({ error: 'Invalid location query' }, { status: 400 });
   } catch {
