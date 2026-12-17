@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { preload } from 'react-dom';
 import { HeroSection } from '@/components/home/HeroSection';
 import { AmenitiesStrip } from '@/components/home/AmenitiesStrip';
@@ -10,6 +11,14 @@ import { MediaFootprint } from '@/components/home/MediaFootprint';
 import { BlogSection } from '@/components/home/BlogSection';
 import { FaqSection } from '@/components/home/FaqSection';
 import { SeoArticles } from '@/components/home/SeoArticles';
+
+// Title and description carried over from the original WordPress (Yoast) home page
+export const metadata: Metadata = {
+  title: { absolute: 'Service Apartments for Corporate by PAJASA' },
+  description:
+    'Service Apartment By PAJASA offers a unique stay experience with attentive care and high-level safety measures.',
+  alternates: { canonical: '/' },
+};
 
 export default function HomePage() {
   preload('/images/hero-service-apartment-mobile.webp', {

@@ -49,9 +49,16 @@ export function SearchableDropdown({
 
   const selected = options.find((o) => o.value === value);
   const q = query.trim().toLowerCase();
-  const list = q ? options.filter((o) =>
-    o.label.toLowerCase().includes(q) || o.keywords?.some((keyword) => keyword.includes(q))
-  ) : [];
+  // Names must start with the typed text. Related keywords (e.g. "powai" for
+  // Chandivali) only kick in after 3+ letters and are listed after direct matches.
+  const nameMatches = q ? options.filter((o) => o.label.toLowerCase().startsWith(q)) : [];
+  const keywordMatches = q.length >= 3
+    ? options.filter((o) =>
+        !nameMatches.includes(o) &&
+        o.keywords?.some((keyword) => keyword.toLowerCase().startsWith(q))
+      )
+    : [];
+  const list = [...nameMatches, ...keywordMatches];
   const showSuggestions = open && q.length > 0;
 
   const pick = (v: string) => {
@@ -186,6 +193,7 @@ export function SearchCard({
   countryCode = 'in',
   showApartmentType = true,
   areaLabel = 'Area',
+  initialType = '',
 }: {
   city?: string;
   areas?: string[];
@@ -195,12 +203,13 @@ export function SearchCard({
   countryCode?: string;
   showApartmentType?: boolean;
   areaLabel?: string;
+  initialType?: string;
 }) {
   const router = useRouter();
   const initialCityUri = city ? `${countryCode}/${city}` : '';
   const [cityUri, setCityUri] = useState(initialCityUri);
   const [location, setLocation] = useState(initialArea);
-  const [aptType, setAptType] = useState('');
+  const [aptType, setAptType] = useState(initialType);
   const [availableCities, setAvailableCities] = useState<BackendCity[]>([]);
   // Server-rendered listing pages can take a moment; show progress so one click is enough.
   const [isSearching, startSearch] = useTransition();
@@ -230,6 +239,20 @@ export function SearchCard({
     cityOptions.unshift({ value: initialCityUri, label: cityLabel });
   }
 
+  // Areas taken from the city's listings too, so neighbourhoods without their own
+  // area term (e.g. many Pune areas) still appear in the Area dropdown.
+  const [listingAreas, setListingAreas] = useState<{ cityUri: string; areas: string[] }>({ cityUri: '', areas: [] });
+  useEffect(() => {
+    const [cc, slug] = cityUri.split('/');
+    if (!cc || !slug) return;
+    let cancelled = false;
+    fetch(`/api/location-data?view=areas&country=${encodeURIComponent(cc)}&city=${encodeURIComponent(slug)}`)
+      .then((response) => (response.ok ? response.json() as Promise<{ areas: string[] }> : { areas: [] }))
+      .then((result) => { if (!cancelled) setListingAreas({ cityUri, areas: result.areas || [] }); })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, [cityUri]);
+
   const selectedCity = citiesByUri.get(cityUri);
   const [cityCountryCode, citySlug] = cityUri.split('/');
   const isInitialCity = Boolean(initialCityUri) && cityUri === initialCityUri;
@@ -239,11 +262,13 @@ export function SearchCard({
       item.custom_uri?.startsWith(`${cityUri}/`)
     ))
     .map((item) => areaDisplayName(item.name, selectedCity?.name || ''));
-  const localities = [...new Set([
-    ...(isInitialCity ? areas || [] : []),
+  // One entry per area, ignoring case ("Pimpri chinchwad" / "Pimpri Chinchwad")
+  const localities = [...new Map([
     ...termAreas,
+    ...(isInitialCity ? areas || [] : []),
+    ...(listingAreas.cityUri === cityUri ? listingAreas.areas : []),
     ...(isInitialCity && initialArea ? [initialArea] : []),
-  ])].sort((a, b) => a.localeCompare(b));
+  ].reverse().map((name) => [name.toLowerCase(), name] as const)).values()].sort((a, b) => a.localeCompare(b));
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

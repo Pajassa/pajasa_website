@@ -3,7 +3,12 @@ import type { BackendProperty } from '@/lib/api';
 export function areaDisplayName(area: string, city: string): string {
   if (!city) return area.trim();
   const cityRe = new RegExp(`[,\\s]+${city.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, 'i');
-  return area.trim().replace(cityRe, '').trim();
+  const name = area.trim().replace(cityRe, '').trim();
+  // "South Mumbai" is an area in its own right: don't shorten it to "South".
+  if (/^(south|north|east|west|central|navi|new|old)$/i.test(name)) {
+    return area.trim().replace(/(^|\s)([a-z])/g, (_, gap, letter) => gap + letter.toUpperCase());
+  }
+  return name;
 }
 
 export function propertyArea(property: BackendProperty, city: string): string {

@@ -2,16 +2,13 @@
 
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { PropertyCard } from '@/components/property/PropertyCard';
-import { PropertyFilters } from '@/components/property/PropertyFilters';
 import { Property } from '@/types';
 import { BookingModal } from '@/components/ui/BookingModal';
 import { Building2, MapPin, Search } from 'lucide-react';
-import { fetchProperties, fetchCities, transformBackendProperty, BackendCity } from '@/lib/api';
+import { fetchProperties, transformBackendProperty, BackendCity } from '@/lib/api';
 import { APARTMENT_TYPES, apartmentTypeBucket } from '@/lib/utils';
 import { PER_PAGE, Pagination } from '@/components/property/CityContent';
-import { areaPath } from '@/lib/areaLinks';
 import { areaDisplayName } from '@/lib/propertyAreas';
 
 interface LocationListingProps {
@@ -27,12 +24,10 @@ interface LocationListingProps {
 }
 
 export function LocationListing({ countryCode: rawCountryCode, slug, city, initialProperties, page = 1, initialType = '', children, heroProvided = false }: LocationListingProps) {
-  const router = useRouter();
   const countryCode = rawCountryCode?.toLowerCase() || 'in';
   const slugArray = slug || [];
 
   const [properties, setProperties] = useState<Property[]>(initialProperties || []);
-  const [cities, setCities] = useState<BackendCity[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Determine location query name based on slug or countryCode
@@ -69,14 +64,8 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
     async function loadData() {
       try {
         setIsLoading(true);
-        const [propsRes, citiesRes] = await Promise.all([
-          initialProperties ? null : fetchProperties({ limit: 100 }),
-          fetchCities({ limit: 100 }).catch(() => ({ items: [] as BackendCity[] })),
-        ]);
-        if (isMounted) {
-          if (propsRes) setProperties(propsRes.items.map(transformBackendProperty));
-          setCities(citiesRes.items || []);
-        }
+        const propsRes = initialProperties ? null : await fetchProperties({ limit: 100 });
+        if (isMounted && propsRes) setProperties(propsRes.items.map(transformBackendProperty));
       } catch {
         // Fallback gracefully
       } finally {
@@ -99,29 +88,6 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
     const area = parts[parts.length - 1] ?? '';
     return area.length <= 30 ? area : '';
   }, [city]);
-
-  // Area dropdown: areas within the city (case variants merged), or the city list.
-  const areaOptions = useMemo(() => {
-    if (!city) return cities.filter((c) => c.taxonomy === 'listing-city').map((c) => c.name);
-    const byKey = new Map<string, Map<string, number>>();
-    for (const p of properties) {
-      const name = areaOf(p);
-      if (!name) continue;
-      const spellings = byKey.get(name.toLowerCase()) ?? new Map<string, number>();
-      spellings.set(name, (spellings.get(name) ?? 0) + 1);
-      byKey.set(name.toLowerCase(), spellings);
-    }
-    const capitalised = (s: string) => s.split(/\s+/).filter((w) => /^[A-Z0-9]/.test(w)).length;
-    return [...byKey.values()]
-      .map((spellings) => [...spellings.entries()].sort((a, b) => b[1] - a[1] || capitalised(b[0]) - capitalised(a[0]))[0][0])
-      .map((name) => name.replace(/\b[a-z]/g, (c) => c.toUpperCase()))
-      .sort((a, b) => a.localeCompare(b));
-  }, [city, cities, properties, areaOf]);
-
-  const typeOptions = useMemo(() => {
-    const present = new Set(properties.map(apartmentTypeBucket));
-    return APARTMENT_TYPES.filter((t) => present.has(t));
-  }, [properties]);
 
   const filteredProperties = useMemo(() => {
     return properties.filter((property) => {
@@ -182,38 +148,21 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
         </div>
         ))}
 
-        {/* Layout: Sidebar + Grid */}
+        {/* Layout: full-width grid, matching the city landing pages (no filter sidebar) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Sidebar Filters */}
-          <div className="lg:col-span-3 lg:sticky lg:top-36">
-            <PropertyFilters
-              areaLabel={city ? 'Search by Area' : 'Search by City'}
-              allAreasLabel={city ? `All Areas in ${locationName}` : 'All Cities'}
-              areas={areaOptions}
-              selectedArea={selectedArea}
-              setSelectedArea={(area) => {
-                if (city && area) {
-                  const citySlug = city.custom_uri?.split('/').filter(Boolean)[1] || city.slug;
-                  router.push(areaPath(citySlug, area));
-                } else {
-                  setSelectedArea(area);
-                }
-              }}
-              types={typeOptions}
-              selectedTypes={selectedTypes}
-              setSelectedTypes={setSelectedTypes}
-              onReset={handleReset}
-              tariffHref={city ? '#enquire' : undefined}
-              onRequestTariff={() => {
-                setSelectedProperty(null);
-                setBookingModalOpen(true);
-              }}
-            />
-          </div>
-
           {/* Properties Grid */}
-          <div className="lg:col-span-9 space-y-6">
-            {/* Top Bar info */}
+          <div className="lg:col-span-12 space-y-6">
+            {/* Top bar: area/city pages use the same heading + count badge as the city landing pages */}
+            {city ? (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#3F3F3F]">
+                  Luxury Service Apartments in {locationName}
+                </h2>
+                <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#F59A16] border border-[#F59A16] text-xs font-bold text-[#1f1f1f] shadow-2xs self-start sm:self-auto">
+                  Showing {filteredProperties.length} {filteredProperties.length === 1 ? 'Property' : 'Properties'}
+                </span>
+              </div>
+            ) : (
             <div className="flex items-center justify-between p-4 rounded-2xl bg-white border border-[#E8E8E8] text-xs font-semibold text-[#3F3F3F] shadow-xs">
               <span>
                 Showing <strong className="text-[#F59A16]">{filteredProperties.length}</strong> available executive stays in <strong className="capitalize">{locationName}</strong>
@@ -226,6 +175,7 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
                 View All Cities
               </Link>
             </div>
+            )}
 
             {filteredProperties.length === 0 ? (
               <div className="p-12 text-center bg-white border border-[#E8E8E8] rounded-2xl space-y-4 shadow-xs">
@@ -250,12 +200,12 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6" itemScope itemType="http://schema.org/ItemList">
+              <div className={`grid grid-cols-1 ${city ? 'md:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-2 xl:grid-cols-3'} gap-6`} itemScope itemType="http://schema.org/ItemList">
                 {visibleProperties.map((property) => (
                   <PropertyCard
                     key={property.id}
                     property={property}
-                    onBookNow={handleBookNow}
+                    onBookNow={city ? undefined : handleBookNow}
                   />
                 ))}
               </div>

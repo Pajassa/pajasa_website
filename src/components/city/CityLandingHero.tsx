@@ -1,12 +1,13 @@
 import { SearchCard } from '@/components/home/SearchCard';
 import { areaDisplayName } from '@/lib/propertyAreas';
 
-export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 'in' }: {
+export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 'in', initialType = '' }: {
   city: string;
   area?: string;
   citySlug?: string;
   areaHref?: string;
   countryCode?: string;
+  initialType?: string;
 }) {
   const location = area ? areaDisplayName(area, city) : city;
   return (
@@ -33,7 +34,7 @@ export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 
           </p>
         </div>
         <div className="w-full sm:max-w-sm lg:w-[380px] shrink-0 mx-auto lg:mx-0">
-          <SearchCard city={citySlug || city.toLowerCase().replace(/\s+/g, '-')} cityLabel={city} countryCode={countryCode} initialArea={area ? location : undefined} initialAreaHref={areaHref} />
+          <SearchCard city={citySlug || city.toLowerCase().replace(/\s+/g, '-')} cityLabel={city} countryCode={countryCode} initialArea={area ? location : undefined} initialAreaHref={areaHref} initialType={initialType} key={initialType} />
         </div>
       </div>
     </section>

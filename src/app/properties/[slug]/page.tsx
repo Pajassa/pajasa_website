@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { PropertyDetail } from '@/components/property/PropertyDetail';
 import { fetchPropertyBySlug } from '@/lib/api';
 import { SourceCanonical, sourceMetadata } from '@/lib/seo';
@@ -15,17 +16,22 @@ async function load(slug: string) {
 
 export async function generateMetadata({ params }: PropertyDetailPageProps): Promise<Metadata> {
   const prop = await load((await params).slug);
-  return prop?.seo ? sourceMetadata(prop.seo, { kind: 'post', name: prop.title }) : {};
+  if (!prop) return {};
+  // Listings added in the new dashboard have no Yoast data: the original title template applies
+  return sourceMetadata(prop.seo || {}, { kind: 'post', name: prop.title });
 }
 
 export default async function PropertyDetailPage({ params }: PropertyDetailPageProps) {
   const { slug } = await params;
   const prop = await load(slug);
-  // Migrated listings: alias of the original URL (canonical in metadata points there)
+  if (!prop) notFound();
+  // Migrated listings are an alias of their original URL, so the canonical points there.
+  // New listings live only here and canonicalise to themselves.
+  const ownPath = prop.source_uri ? `/${prop.source_uri.replace(/^\/+|\/+$/g, '')}/` : `/properties/${prop.slug || slug}/`;
   return (
     <>
-      {prop?.wp_id && <SourceCanonical seo={prop.seo} />}
-      <PropertyDetail slug={slug} initial={prop?.wp_id ? prop : null} />
+      <SourceCanonical seo={prop.seo} path={ownPath} />
+      <PropertyDetail slug={slug} initial={prop.wp_id ? prop : null} />
     </>
   );
 }

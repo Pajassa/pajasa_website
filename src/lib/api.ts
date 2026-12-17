@@ -151,6 +151,7 @@ export interface BackendBlog {
   reading_time?: string | null;
   tags?: string[];
   is_featured?: boolean;
+  seo?: SourceSeo | null;
   created_at: string;
   updated_at?: string;
 }

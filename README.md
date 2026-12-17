@@ -20,6 +20,20 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Automated tests
+
+Run `npm ci`, then `npm test` to run all tests once. Use Node.js 22, matching CI.
+Run `npm run test:unit` or `npm run test:integration` for an individual suite.
+
+Unit tests cover apartment filter buckets, area URLs and city pagination.
+Integration tests exercise API fetching, property transformation, image resolution
+and area/filter helpers together using controlled HTTP responses. They do not
+contact the production backend or replace browser/end-to-end tests.
+
+GitHub Actions runs both suites before the production build on pull requests and
+pushes to `main`. A failing test blocks the build job. Future CD should require
+successful CI before deploying.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

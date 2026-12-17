@@ -2,6 +2,9 @@ import { fetchCityByUri, fetchCities, fetchProperties } from '@/lib/api';
 import { areaDisplayName, propertyAreas } from '@/lib/propertyAreas';
 import { listingsInLocation } from '@/lib/locationListings';
 
+// Placeholder values some listings carry instead of a real neighbourhood
+const NOT_AREAS = new Set(['other', 'others', 'south', 'north', 'east', 'west', 'central', 'na', 'n/a']);
+
 export async function GET(request: Request) {
   const search = new URL(request.url).searchParams;
   const citySlug = search.get('city');
@@ -26,8 +29,14 @@ export async function GET(request: Request) {
           term.parent_id === city.id || term.custom_uri?.startsWith(`${country}/${citySlug}/`)
         ))
         .map((term) => areaDisplayName(term.name, city.name));
-      const names = [...propertyAreas([...cityProperties.items, ...uriProperties.items], city.name), ...areaTerms];
-      return Response.json({ areas: [...new Map(names.map((name) => [name.trim().toLowerCase(), name.trim()])).values()].sort((a, b) => a.localeCompare(b)) });
+      // Area terms first so their spelling wins; listing-derived names fill the gaps.
+      const tidy = (name: string) => name.trim().replace(/\s+/g, ' ').replace(/(^|\s)([a-z])/g, (_, gap, letter) => gap + letter.toUpperCase());
+      const names = [...areaTerms, ...propertyAreas([...cityProperties.items, ...uriProperties.items], city.name)]
+        .map(tidy)
+        .filter((name) => name.length > 1 && !NOT_AREAS.has(name.toLowerCase()));
+      const unique = new Map<string, string>();
+      for (const name of names) if (!unique.has(name.toLowerCase())) unique.set(name.toLowerCase(), name);
+      return Response.json({ areas: [...unique.values()].sort((a, b) => a.localeCompare(b)) });
     }
     if (Number.isSafeInteger(cityId) && cityId > 0 && search.get('view') === 'cards') {
       const cities = await fetchCities({ limit: 2000 });

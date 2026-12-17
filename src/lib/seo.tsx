@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SourceSeo } from '@/lib/api';
+import { absoluteUrl, canonicalUrl, onSiteHost } from '@/lib/site';
 
 // Metadata from the original site's Yoast values. Absent values are omitted, never generated.
 // The canonical is rendered by <SourceCanonical> because metadata URLs are rewritten by
@@ -41,17 +42,49 @@ export function sourceMetadata(seo: SourceSeo, ctx: SourceContext): Metadata {
     robots: {
       index: seo.is_robots_noindex !== '1',
       follow: seo.is_robots_nofollow !== '1',
+      // Same preview directives Yoast sent on the original site
+      'max-image-preview': 'large',
+      'max-snippet': -1,
+      'max-video-preview': -1,
     },
     openGraph: {
       ...(seo.open_graph_title ? { title: resolveYoast(seo.open_graph_title, ctx) } : {}),
       ...(seo.open_graph_description ? { description: seo.open_graph_description } : {}),
       ...(seo.open_graph_image ? { images: [seo.open_graph_image] } : {}),
-      ...(seo.source_url ? { url: seo.source_url } : {}),
+      ...(seo.source_url ? { url: canonicalUrl(seo.source_url) } : {}),
     },
   };
 }
 
-export function SourceCanonical({ seo, href }: { seo?: SourceSeo | null; href?: string }) {
-  const canonical = href || seo?.canonical || seo?.source_url;
-  return canonical ? <link rel="canonical" href={canonical} /> : null;
+/**
+ * Canonical link: an explicit href, else the original page's Yoast canonical, else `path`
+ * (the page's own address). Old-domain URLs are moved onto the current site address.
+ */
+export function SourceCanonical({ seo, href, path }: { seo?: SourceSeo | null; href?: string; path?: string }) {
+  const canonical = href || seo?.canonical || seo?.source_url || (path ? absoluteUrl(path) : '');
+  return canonical ? <link rel="canonical" href={canonicalUrl(canonical)} /> : null;
+}
+
+/** Structured data (schema.org JSON-LD). `<` is escaped so text can never close the script tag. */
+export function JsonLd({ data }: { data: Record<string, unknown> | Record<string, unknown>[] }) {
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }}
+    />
+  );
+}
+
+/** BreadcrumbList schema from [name, path] pairs. */
+export function breadcrumbLd(items: [name: string, path: string][]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map(([name, path], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: absoluteUrl(path),
+    })),
+  };
 }

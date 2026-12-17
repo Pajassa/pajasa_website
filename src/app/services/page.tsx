@@ -16,6 +16,7 @@ export const metadata: Metadata = {
   title: 'Services | PAJASA Service Apartments',
   description:
     'Serviced apartments for corporate stays, long-term monthly rentals, short stays, project teams and family relocations, with caretakers, housekeeping and GST invoices.',
+  alternates: { canonical: '/services/' },
 };
 
 const services = [

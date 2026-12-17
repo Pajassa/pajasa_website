@@ -463,7 +463,7 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:justify-between items-center gap-4 text-[15px] text-[#E3EAED]">
           <p className="text-center md:text-left">
             © {new Date().getFullYear()} Pajasa Apartments. All rights reserved.
-            <Link href="/privacy" className={`ml-3 text-[13px] text-[#A9BAC0] underline-offset-2 hover:underline ${linkCls}`}>Privacy Policy</Link>
+            <Link href="/terms-and-conditions/" className={`ml-3 text-[13px] text-[#A9BAC0] underline-offset-2 hover:underline ${linkCls}`}>Privacy Policy</Link>
           </p>
           <div className="flex items-center gap-5 md:border-l md:border-[#2A4A55] md:pl-8">
             <span id="follow-bottom" className="font-display font-bold text-white">Follow Us</span>

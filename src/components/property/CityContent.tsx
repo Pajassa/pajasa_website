@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { Mail, Phone } from 'lucide-react';
-import type { BackendCity, BackendProperty } from '@/lib/api';
+import { transformBackendProperty, type BackendCity, type BackendProperty } from '@/lib/api';
 import { parseCityContent, pickLayout, Block, Section, Group } from '@/lib/cityContent';
 import { areaDisplayName } from '@/lib/propertyAreas';
-import { formatCurrency } from '@/lib/utils';
+import { apartmentTypeBucket, formatCurrency } from '@/lib/utils';
 import { CityEnquiryForm } from '@/components/property/CityEnquiryForm';
 import { visiblePageNumbers } from '@/components/city/cityPager';
 
@@ -296,9 +296,14 @@ function PairedSections({ pair, white }: { pair: Section[]; white: boolean }) {
 interface CityStats {
   count: number;
   minPrice?: number;
+  type?: string;
 }
 
-export function getCityStats(properties: BackendProperty[]): CityStats {
+/** Stats for the guide tiles. Pass the apartment type the page is filtered to, if any. */
+export function getCityStats(allProperties: BackendProperty[], type = ''): CityStats {
+  const properties = type
+    ? allProperties.filter((p) => apartmentTypeBucket(transformBackendProperty(p)) === type)
+    : allProperties;
   let minPrice: number | undefined;
   for (const { price, price_after_label } of properties) {
     const unit = price_after_label?.replace(/^\//, '').trim().toLowerCase();
@@ -307,7 +312,7 @@ export function getCityStats(properties: BackendProperty[]): CityStats {
       minPrice = price;
     }
   }
-  return { count: properties.length, minPrice };
+  return { count: properties.length, minPrice, type: type || undefined };
 }
 
 interface CityGuideProps {
@@ -330,7 +335,7 @@ export function CityGuide({
   const [first] = content.sections;
   const intro = [...content.lead, ...(first?.intro ?? [])];
   const tiles = [
-    [`Apartments in ${locationName}`, stats.count.toLocaleString('en-IN')],
+    [`${stats.type ? `${stats.type} apartments` : 'Apartments'} in ${locationName}`, stats.count.toLocaleString('en-IN')],
     ['Nightly rates from', stats.minPrice === undefined ? 'On request' : formatCurrency(stats.minPrice)],
     ['Stay lengths', 'Daily to monthly'],
     ['Invoicing', countryCode.toLowerCase() === 'in' ? 'GST-compliant' : 'On request'],

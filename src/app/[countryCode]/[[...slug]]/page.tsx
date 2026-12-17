@@ -5,7 +5,22 @@ import { LocationListing } from '@/components/property/LocationListing';
 import { PropertyDetail } from '@/components/property/PropertyDetail';
 import { CityContent, CityEnquiry, CityGuide, getCityStats, PER_PAGE } from '@/components/property/CityContent';
 import { fetchCityByUri, fetchProperties, fetchPropertyByUri, transformBackendProperty } from '@/lib/api';
-import { SourceCanonical, sourceMetadata } from '@/lib/seo';
+import { JsonLd, SourceCanonical, breadcrumbLd, sourceMetadata } from '@/lib/seo';
+
+// "in/mumbai/powai" -> Home > Mumbai > Powai, using known names where we have them
+function locationCrumbs(uri: string, names: (string | null | undefined)[]): [string, string][] {
+  const parts = uri.split('/').filter(Boolean);
+  const crumbs: [string, string][] = [['Home', '/']];
+  // The country segment ("in") has no page of its own, so the trail starts at the city
+  for (let i = 1; i < parts.length; i++) {
+    const fallback = parts[i].replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const name = names[i - 1];
+    // A stored name is used for a parent crumb only when it matches that URL segment
+    const fits = name && (i === parts.length - 1 || areaSlug(name) === parts[i]);
+    crumbs.push([fits ? name : fallback, `/${parts.slice(0, i + 1).join('/')}/`]);
+  }
+  return crumbs;
+}
 import { CityLanding } from '@/components/city/CityLanding';
 import { CityLandingHero } from '@/components/city/CityLandingHero';
 import { buildCityLandingHtml } from '@/components/city/cityLandingData';
@@ -15,6 +30,7 @@ import { areaPath, areaSlug } from '@/lib/areaLinks';
 import { propertyArea } from '@/lib/propertyAreas';
 import { listingsInLocation } from '@/lib/locationListings';
 import type { BackendCity } from '@/lib/api';
+import { APARTMENT_TYPES } from '@/lib/utils';
 
 // City pages that show a hand-designed landing instead of the database listing.
 // The old listing (LocationListing + the city's database content) is untouched:
@@ -35,12 +51,13 @@ function ListingLoading() {
   );
 }
 
-async function CustomCityListings({ location, city, template, page, basePath }: {
+async function CustomCityListings({ location, city, template, page, basePath, type }: {
   location: BackendCity;
   city: string;
   template: string;
   page: number;
   basePath: string;
+  type: string;
 }) {
   const res = await fetchProperties({ city_id: location.id, limit: 1000, sort_by: 'source_order', include_children: true });
   const items = listingsInLocation(res.items, location);
@@ -49,7 +66,7 @@ async function CustomCityListings({ location, city, template, page, basePath }: 
   const html = buildCityLandingHtml(content, city, items.slice((page - 1) * PER_PAGE, page * PER_PAGE), page, basePath, location.id, items.length, true);
   return (
     <>
-      <CityLanding html={html} guide={<CityGuide city={location} countryCode="in" stats={getCityStats(items)} />} />
+      <CityLanding html={html} guide={<CityGuide city={location} countryCode="in" stats={getCityStats(items, type)} />} />
       <CityEnquiry cityName={location.name} />
     </>
   );
@@ -76,9 +93,10 @@ async function resolve(params: LocationPageProps['params']) {
 
   const city = await fetchCityByUri(uri).catch(() => null);
   if (city) return { kind: 'city' as const, countryCode, slug, city, page, uri };
-  if (page === 1 && parts.length >= 2) {
+  // Listings can live at one segment too (e.g. /1-bhk-service-apartments/ on the original site)
+  if (page === 1 && parts.length >= 1) {
     const property = await fetchPropertyByUri(uri).catch(() => null);
-    if (property) return { kind: 'property' as const, property };
+    if (property) return { kind: 'property' as const, property, uri };
   }
   return { kind: 'legacy' as const, countryCode, slug, page, parts };
 }
@@ -95,12 +113,14 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
 export default async function LocationPropertiesPage({ params, searchParams }: LocationPageProps) {
   const r = await resolve(params);
   const rawType = (await searchParams).type;
-  const selectedType = typeof rawType === 'string' ? rawType : '';
+  // Only known apartment types filter the page; anything else is ignored.
+  const selectedType = typeof rawType === 'string' && (APARTMENT_TYPES as readonly string[]).includes(rawType) ? rawType : '';
 
   if (r.kind === 'property') {
     return (
       <>
-        <SourceCanonical seo={r.property.seo} />
+        <SourceCanonical seo={r.property.seo} path={`/${r.uri}/`} />
+        <JsonLd data={breadcrumbLd(locationCrumbs(r.uri, [r.property.city_name, r.property.neighborhood, r.property.title]))} />
         <PropertyDetail slug={r.property.slug || String(r.property.id)} initial={r.property} />
       </>
     );
@@ -114,10 +134,11 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
       const basePath = `/${r.city.custom_uri || r.uri}/`.replace(/\/+/g, '/');
       return (
         <>
-          <SourceCanonical seo={r.city.seo} href={landingCanonical} />
-          <CityLandingHero city={landing.name} />
+          <SourceCanonical seo={r.city.seo} href={landingCanonical} path={`/${r.uri}/`} />
+          <JsonLd data={breadcrumbLd(locationCrumbs(r.uri, [r.city.name]))} />
+          <CityLandingHero city={landing.name} initialType={selectedType} />
           <Suspense fallback={<ListingLoading />}>
-            <CustomCityListings location={r.city} city={landing.name} template={landing.html} page={r.page} basePath={basePath} />
+            <CustomCityListings location={r.city} city={landing.name} template={landing.html} page={r.page} basePath={basePath} type={selectedType} />
           </Suspense>
         </>
       );
@@ -135,8 +156,9 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
       : r.city.parent_name || undefined;
     return (
       <>
-      <SourceCanonical seo={r.city.seo} href={pagedCanonical} />
-      {isArea && parentName && <CityLandingHero city={parentName} citySlug={r.uri.split('/')[1]} area={r.city.name} areaHref={`/${r.uri}/`} countryCode={r.countryCode} />}
+      <SourceCanonical seo={r.city.seo} href={pagedCanonical} path={`/${r.uri}/`} />
+      <JsonLd data={breadcrumbLd(locationCrumbs(r.uri, isArea ? [parentName, r.city.name] : [r.city.name]))} />
+      {isArea && parentName && <CityLandingHero city={parentName} citySlug={r.uri.split('/')[1]} area={r.city.name} areaHref={`/${r.uri}/`} countryCode={r.countryCode} initialType={selectedType} />}
       <LocationListing
         key={`${r.uri}:${selectedType}`}
         countryCode={r.countryCode}
@@ -147,7 +169,7 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
         initialType={selectedType}
         heroProvided={isArea}
       >
-        <CityContent city={r.city} countryCode={r.countryCode} stats={getCityStats(items)} parentName={isArea || r.city.taxonomy === 'listing-area' ? parentName : undefined} />
+        <CityContent city={r.city} countryCode={r.countryCode} stats={getCityStats(items, selectedType)} parentName={isArea || r.city.taxonomy === 'listing-area' ? parentName : undefined} />
       </LocationListing>
       </>
     );
@@ -178,7 +200,9 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
       };
       return (
         <>
-          <CityLandingHero city={parent.name} citySlug={r.parts[1]} area={name} areaHref={`/${r.parts.join('/')}/`} countryCode={r.countryCode} />
+          <SourceCanonical path={areaUrl} />
+          <JsonLd data={breadcrumbLd(locationCrumbs(r.parts.join('/'), [parent.name, name]))} />
+          <CityLandingHero city={parent.name} citySlug={r.parts[1]} area={name} areaHref={`/${r.parts.join('/')}/`} countryCode={r.countryCode} initialType={selectedType} />
           <LocationListing
             key={`${r.parts.join('/')}:${selectedType}`}
             countryCode={r.countryCode}
@@ -189,7 +213,7 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
             initialType={selectedType}
             heroProvided
           >
-            <CityContent city={area} countryCode={r.countryCode} stats={getCityStats(items)} parentName={parent.name} guideOnly />
+            <CityContent city={area} countryCode={r.countryCode} stats={getCityStats(items, selectedType)} parentName={parent.name} guideOnly />
           </LocationListing>
         </>
       );
@@ -202,12 +226,15 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
     if (res && res.total > 0) {
       if (r.page > Math.ceil(res.total / PER_PAGE)) notFound();
       return (
+        <>
+        <SourceCanonical path={`/${r.parts[0]}/`} />
         <LocationListing
           countryCode={r.countryCode}
           slug={[]}
           initialProperties={res.items.map(transformBackendProperty)}
           page={r.page}
         />
+        </>
       );
     }
   }

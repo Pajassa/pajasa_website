@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: 'About Us | PAJASA Service Apartments',
   description:
     'PAJASA Stay Solutions offers fully furnished serviced apartments with dedicated caretakers for corporate and long-stay guests across India and abroad.',
+  alternates: { canonical: '/about-us/' },
 };
 
 const offerings = [

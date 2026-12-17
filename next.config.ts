@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { LEGACY_REDIRECTS } from "./src/config/legacyRedirects";
 
 const cfDomain = (process.env.CLOUDFRONT_DOMAIN || process.env.NEXT_PUBLIC_CLOUDFRONT_URL || '')
   .replace(/^https?:\/\//, '')
@@ -63,9 +64,9 @@ if (cfDomain && !remotePatterns.some((p) => p.hostname === cfDomain)) {
 const nextConfig: NextConfig = {
   // Original WordPress permalinks end with a slash (e.g. /in/mumbai/)
   trailingSlash: true,
-  // The /properties directory page was removed; send old links home
+  // Original WordPress URLs without a page here go to their closest match (see the file)
   async redirects() {
-    return [{ source: '/properties', destination: '/', permanent: true }];
+    return LEGACY_REDIRECTS;
   },
   images: {
     unoptimized: false,
