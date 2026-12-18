@@ -42,7 +42,7 @@ export function FeaturedProperties() {
           const transformed = res.items.map(transformBackendProperty);
           setProperties(transformed);
         }
-      } catch (err: any) {
+      } catch {
         if (isMounted) {
           setError('Unable to load apartments. Please try again.');
         }

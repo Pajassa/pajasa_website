@@ -33,7 +33,7 @@ export function TrustSection() {
             Empowering Seamless <span className="gold-gradient-text">Corporate Stays</span>
           </h2>
           <p className="text-sm text-slate-500">
-            Backed by strict quality audits, corporate compliance, and dedicated guest management across India's top metropolitan hubs.
+            Backed by strict quality audits, corporate compliance, and dedicated guest management across India&rsquo;s top metropolitan hubs.
           </p>
         </div>
 

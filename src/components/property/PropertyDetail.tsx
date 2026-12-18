@@ -44,12 +44,12 @@ export function PropertyDetail({ slug, initial }: PropertyDetailProps) {
           const currentProp = transformBackendProperty(propData);
           setProperty(currentProp);
           const related = relatedRes.items
-            .filter((item: any) => String(item.id) !== String(propData.id) && item.slug !== propData.slug)
+            .filter((item) => String(item.id) !== String(propData.id) && item.slug !== propData.slug)
             .slice(0, 3)
             .map(transformBackendProperty);
           setRelatedProperties(related);
         }
-      } catch (err: any) {
+      } catch {
         if (isMounted) {
           setError('Property not found or unable to load details.');
         }

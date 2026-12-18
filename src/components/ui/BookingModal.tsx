@@ -15,6 +15,9 @@ interface BookingModalProps {
   selectedProperty?: Property | null;
 }
 
+/** YYYY-MM-DD, `days` from today */
+const isoDate = (days: number) => new Date(Date.now() + 86400000 * days).toISOString().split('T')[0];
+
 export function BookingModal({ isOpen, onClose, selectedProperty }: BookingModalProps) {
   const [submitted, setSubmitted] = useState(false);
 
@@ -27,8 +30,8 @@ export function BookingModal({ isOpen, onClose, selectedProperty }: BookingModal
     resolver: zodResolver(propertyBookingSchema),
     defaultValues: {
       guests: 1,
-      checkIn: new Date().toISOString().split('T')[0],
-      checkOut: new Date(Date.now() + 86400000 * 3).toISOString().split('T')[0],
+      checkIn: isoDate(0),
+      checkOut: isoDate(3),
     },
   });
 

@@ -6,11 +6,8 @@ import { useTheme } from 'next-themes';
 
 export function ThemeToggle() {
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  // false on the server, true in the browser: avoids a theme icon mismatch on hydration
+  const mounted = React.useSyncExternalStore(() => () => {}, () => true, () => false);
 
   if (!mounted) {
     return <div className="w-9 h-9 rounded-full bg-slate-200/20" />;

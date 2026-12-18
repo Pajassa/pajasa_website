@@ -44,7 +44,7 @@ export function Testimonials() {
                 </div>
 
                 <p className="text-xs text-slate-300 italic leading-relaxed">
-                  "{review.comment}"
+                  &ldquo;{review.comment}&rdquo;
                 </p>
               </div>
 

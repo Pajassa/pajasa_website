@@ -12,6 +12,8 @@ interface ReviewsSectionProps {
   reviewCount: number;
 }
 
+const newReviewId = () => `r_${Date.now()}`;
+
 export function ReviewsSection({ rating, reviewCount }: ReviewsSectionProps) {
   const [reviewsList, setReviewsList] = useState(REVIEWS_DATA);
   const [reviewSubmitted, setReviewSubmitted] = useState(false);
@@ -30,7 +32,7 @@ export function ReviewsSection({ rating, reviewCount }: ReviewsSectionProps) {
 
   const onSubmitReview = (data: ReviewFormValues) => {
     const newRev = {
-      id: `r_${Date.now()}`,
+      id: newReviewId(),
       authorName: data.authorName,
       authorCompany: data.authorCompany,
       authorAvatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80',

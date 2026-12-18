@@ -176,7 +176,7 @@ export function transformBackendProperty(p: BackendProperty): Property {
   const amenitiesList = (p.amenities && p.amenities.length > 0)
     ? p.amenities.map((item, idx) => ({
         id: `a-${idx}`,
-        name: typeof item === 'string' ? item : (item as any).name || 'Amenity',
+        name: typeof item === 'string' ? item : (item as { name?: string }).name || 'Amenity',
         icon: 'Wifi',
         category: 'comfort' as const,
       }))

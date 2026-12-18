@@ -20,7 +20,7 @@ export function BlogSection() {
         if (isMounted) {
           setArticles(res.items || []);
         }
-      } catch (err: any) {
+      } catch {
         if (isMounted) {
           setError('Unable to load blog articles.');
         }
