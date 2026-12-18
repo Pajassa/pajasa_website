@@ -279,11 +279,28 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
       );
     }
     if (r.page > Math.max(1, Math.ceil(shown.length / PER_PAGE))) notFound();
+    // Hero city: the page itself for /in/goa/ and /sg/; the parent city for areas and the
+    // landmark pages under them (/in/mumbai/bkc/jio-garden/)
+    const segs = r.uri.split('/');
+    const heroCity = segs.length >= 3
+      ? (await fetchCityByUri(segs.slice(0, 2).join('/')).catch(() => null))?.name || segs[1].replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+      : r.city.name;
     return (
       <>
       <SourceCanonical seo={selectedType ? null : r.city.seo} href={pagedCanonical} path={`/${r.uri}/`} />
       {typeSeo}
-      {isArea && parentName && <CityLandingHero city={parentName} citySlug={r.uri.split('/')[1]} area={r.city.name} areaHref={`/${r.uri}/`} countryCode={r.countryCode} initialType={selectedType} />}
+      {/* Every city and area page gets the same hero with the search card (as Mumbai/Pune) */}
+      <CityLandingHero
+        city={heroCity}
+        citySlug={segs[1]}
+        cityUri={segs.length === 1 ? r.uri : undefined}
+        countryCode={segs[0]}
+        area={segs.length >= 3 ? r.city.name : undefined}
+        areaHref={segs.length >= 3 ? `/${r.uri}/` : undefined}
+        initialType={selectedType}
+      />
+      {/* Same place on every page: right under the hero, above the listings heading */}
+      <TypeLinks items={items} basePath={basePath} current={selectedType} place={r.city.name} className="bg-[#FAFAF8]" />
       <LocationListing
         key={`${r.uri}:${selectedType}`}
         countryCode={r.countryCode}
@@ -293,8 +310,7 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
         page={r.page}
         basePath={locationTypePath(basePath, selectedType)}
         typeLabel={selectedType ? typeLabel : undefined}
-        typeNav={typeLinks}
-        heroProvided={isArea}
+        heroProvided
       >
         <CityContent city={r.city} countryCode={r.countryCode} stats={getCityStats(items, selectedType)} parentName={isArea || r.city.taxonomy === 'listing-area' ? parentName : undefined} />
       </LocationListing>
@@ -328,6 +344,7 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
           <JsonLd data={breadcrumbLd(selectedType ? [...crumbs, [`${typeLabel} Apartments`, locationTypePath(areaUrl, selectedType)]] : crumbs)} />
           {selectedType && <JsonLd data={itemListLd(shown.slice((r.page - 1) * PER_PAGE, r.page * PER_PAGE), `${typeLabel} Service Apartments in ${name}`)} />}
           <CityLandingHero city={parent.name} citySlug={r.parts[1]} area={name} areaHref={areaUrl} countryCode={r.countryCode} initialType={selectedType} />
+          <TypeLinks items={items} basePath={areaUrl} current={selectedType} place={name} className="bg-[#FAFAF8]" />
           <LocationListing
             key={`${r.parts.join('/')}:${selectedType}`}
             countryCode={r.countryCode}
@@ -337,7 +354,6 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
             page={r.page}
             basePath={locationTypePath(areaUrl, selectedType)}
             typeLabel={selectedType ? typeLabel : undefined}
-            typeNav={<TypeLinks items={items} basePath={areaUrl} current={selectedType} place={name} />}
             heroProvided
           >
             <CityContent city={area} countryCode={r.countryCode} stats={getCityStats(items, selectedType)} parentName={parent.name} guideOnly />

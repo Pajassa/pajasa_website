@@ -7,7 +7,9 @@ import { SITE_INDEXABLE } from '@/lib/site';
 import { journalSerif } from '@/components/blog/journalFont';
 import { WriteForUsForm } from '@/components/blog/WriteForUsForm';
 
+// "All" shows 13 posts a page (the cover story + 12 cards on page 1); a category or search shows 12
 const BLOGS_PER_PAGE = 12;
+const ALL_BLOGS_PER_PAGE = 13;
 
 // Title and description carried over from the original WordPress (Yoast) blog page.
 // Page 2+ canonicalise to themselves; search and category views are not indexed.
@@ -118,7 +120,8 @@ export default async function BlogListPage({ searchParams }: BlogListPageProps) 
   const category = (params.category || '').trim().slice(0, 80);
   const filtered = Boolean(q || category);
 
-  const res = await fetchBlogs({ page, limit: BLOGS_PER_PAGE, search: q || undefined, category: category || undefined });
+  const perPage = filtered ? BLOGS_PER_PAGE : ALL_BLOGS_PER_PAGE;
+  const res = await fetchBlogs({ page, limit: perPage, search: q || undefined, category: category || undefined });
   if (page > 1 && page > res.total_pages) notFound();
 
   // Page 1 without filters leads with the newest article as the cover story.
@@ -127,8 +130,8 @@ export default async function BlogListPage({ searchParams }: BlogListPageProps) 
   const top = items.slice(0, 6);
   const bottom = items.slice(6);
 
-  const first = res.total ? (page - 1) * BLOGS_PER_PAGE + 1 : 0;
-  const last = Math.min(page * BLOGS_PER_PAGE, res.total);
+  const first = res.total ? (page - 1) * perPage + 1 : 0;
+  const last = Math.min(page * perPage, res.total);
   const pages = Array.from({ length: res.total_pages }, (_, i) => i + 1).filter(
     (n) => n === 1 || n === res.total_pages || Math.abs(n - page) <= 1
   );

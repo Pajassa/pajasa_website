@@ -7,7 +7,7 @@ import { ArrowRight } from 'lucide-react';
 
 export function WhyEnterprisesChooseUs() {
   return (
-    <section className="py-16 sm:py-20 bg-[#FAFAF8] text-[#3F3F3F] border-t border-[#E8E8E8]">
+    <section className="pt-16 sm:pt-20 pb-8 sm:pb-10 bg-[#FAFAF8] text-[#3F3F3F] border-t border-[#E8E8E8]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
         {/* Text */}
         <motion.div

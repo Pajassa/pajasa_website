@@ -195,7 +195,10 @@ export function SearchCard({
   showApartmentType = true,
   areaLabel = 'Area',
   initialType = '',
+  cityUri: cityUriProp,
 }: {
+  /** Full city URI when it is not "country/city" (e.g. "sg" for Singapore) */
+  cityUri?: string;
   city?: string;
   areas?: string[];
   initialArea?: string;
@@ -207,7 +210,7 @@ export function SearchCard({
   initialType?: string;
 }) {
   const router = useRouter();
-  const initialCityUri = city ? `${countryCode}/${city}` : '';
+  const initialCityUri = cityUriProp || (city ? `${countryCode}/${city}` : '');
   const [cityUri, setCityUri] = useState(initialCityUri);
   const [location, setLocation] = useState(initialArea);
   const [aptType, setAptType] = useState(initialType);

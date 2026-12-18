@@ -25,11 +25,9 @@ interface LocationListingProps {
   basePath?: string;
   /** Apartment type the listings are already filtered to ("2 BHK"), shown in the headings */
   typeLabel?: string;
-  /** Links to the location's apartment-type pages, shown above the grid */
-  typeNav?: React.ReactNode;
 }
 
-export function LocationListing({ countryCode: rawCountryCode, slug, city, initialProperties, page = 1, initialType = '', children, heroProvided = false, basePath, typeLabel, typeNav }: LocationListingProps) {
+export function LocationListing({ countryCode: rawCountryCode, slug, city, initialProperties, page = 1, initialType = '', children, heroProvided = false, basePath, typeLabel }: LocationListingProps) {
   const countryCode = rawCountryCode?.toLowerCase() || 'in';
   const slugArray = slug || [];
 
@@ -182,8 +180,6 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
               </Link>
             </div>
             )}
-
-            {typeNav}
 
             {filteredProperties.length === 0 ? (
               <div className="p-12 text-center bg-white border border-[#E8E8E8] rounded-2xl space-y-4 shadow-xs">

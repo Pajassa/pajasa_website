@@ -2,8 +2,10 @@ import { SearchCard } from '@/components/home/SearchCard';
 import { areaDisplayName } from '@/lib/propertyAreas';
 import { typeTitle } from '@/lib/utils';
 
-export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 'in', initialType = '' }: {
+export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 'in', initialType = '', cityUri }: {
   city: string;
+  /** Full city URI when it is not "country/city" (e.g. "sg") */
+  cityUri?: string;
   area?: string;
   citySlug?: string;
   areaHref?: string;
@@ -37,7 +39,7 @@ export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 
           </p>
         </div>
         <div className="w-full sm:max-w-sm lg:w-[380px] shrink-0 mx-auto lg:mx-0">
-          <SearchCard city={citySlug || city.toLowerCase().replace(/\s+/g, '-')} cityLabel={city} countryCode={countryCode} initialArea={area ? location : undefined} initialAreaHref={areaHref} initialType={initialType} key={initialType} />
+          <SearchCard cityUri={cityUri} city={citySlug || city.toLowerCase().replace(/\s+/g, '-')} cityLabel={city} countryCode={countryCode} initialArea={area ? location : undefined} initialAreaHref={areaHref} initialType={initialType} key={initialType} />
         </div>
       </div>
     </section>

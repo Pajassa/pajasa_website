@@ -6,7 +6,7 @@ import { getImageProps } from 'next/image';
 import { getImageUrl, transformBackendProperty } from '@/lib/api';
 import { PER_PAGE } from '@/components/property/CityContent';
 import { cityPagerHtml } from '@/components/city/cityPager';
-import { APARTMENT_TYPES, apartmentType, apartmentTypeBucket, formatCurrency } from '@/lib/utils';
+import { APARTMENT_TYPES, apartmentType, apartmentTypeBucket, formatCurrency, typeTitle } from '@/lib/utils';
 import { propertyArea, propertyAreas } from '@/lib/propertyAreas';
 import { areaPath, areaSlug } from '@/lib/areaLinks';
 
@@ -195,5 +195,7 @@ export function buildCityLandingHtml(
     )
     .replaceAll('<!--CITY_AREAS-->', areas.map((a) => `\n                <option value="${esc(a)}">${esc(a)}</option>`).join(''))
     .replace('<!--CITY_TYPES-->', typeBoxes.join('') + '\n              ')
-    .replace('<!--CITY_COUNT-->', `Showing ${n} ${n === 1 ? 'Property' : 'Properties'}`);
+    .replace('<!--CITY_COUNT-->', `Showing ${n} ${n === 1 ? 'Property' : 'Properties'}`)
+    // Type page: the listings heading names the type, like the other city pages
+    .replace(`Luxury Service Apartments in ${city}`, type ? `${typeTitle(type)} Service Apartments in ${city}` : `Luxury Service Apartments in ${city}`);
 }

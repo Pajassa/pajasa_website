@@ -285,7 +285,7 @@ export function Footer() {
                         selectTab(n, true);
                       }
                     }}
-                    className={`min-h-[44px] pt-3 pb-3.5 border-b-2 text-[13px] font-bold uppercase tracking-[0.06em] whitespace-nowrap cursor-pointer transition-colors ${
+                    className={`min-h-[44px] pt-3 pb-3.5 border-b-2 text-[16px] font-bold uppercase tracking-[0.06em] whitespace-nowrap cursor-pointer transition-colors ${
                       on ? 'text-[#F59A16] border-[#F59A16]' : 'text-[#A9BAC0] border-transparent hover:text-white'
                     }`}
                   >
@@ -324,7 +324,7 @@ export function Footer() {
                       return (
                         <li key={g.id} className="py-0.5">
                           <div className="flex items-center justify-between gap-1">
-                            <Link href={g.href} className={`block flex-1 py-1.5 pointer-coarse:py-3 text-[13px] text-[#A9BAC0] ${linkCls}`}>
+                            <Link href={g.href} className={`block flex-1 py-1.5 pointer-coarse:py-3 text-[15px] text-[#A9BAC0] ${linkCls}`}>
                               {g.label}
                             </Link>
                             {g.children.length > 0 && (
@@ -346,7 +346,7 @@ export function Footer() {
                             <ul id={`areas-${g.id}`} hidden={!expanded} className="mt-0.5 mb-1.5 pl-3 border-l border-[#1E4350]">
                               {g.children.map((c) => (
                                 <li key={c.href + c.label}>
-                                  <Link href={c.href} className={`block py-1 pointer-coarse:py-2.5 text-[12.5px] text-[#A9BAC0] ${linkCls}`}>
+                                  <Link href={c.href} className={`block py-1 pointer-coarse:py-2.5 text-[14px] text-[#A9BAC0] ${linkCls}`}>
                                     {c.label}
                                   </Link>
                                 </li>
@@ -379,13 +379,13 @@ export function Footer() {
                   className="h-20 w-auto object-contain"
                 />
               </Link>
-              <p className="mt-5 text-[15px] leading-relaxed text-[#E3EAED] max-w-[36ch]">
+              <p className="mt-5 text-[17px] leading-7 text-[#E3EAED] max-w-[36ch]">
                 Premium Service Apartments for business, relocation and long-term stays in Mumbai and other major cities.
               </p>
-              <p className="mt-5 font-display text-[15px] font-bold uppercase text-[#F59A16]">
+              <p className="mt-5 font-display text-[17px] font-bold uppercase text-[#F59A16]">
                 PAJASA | Your Extended Stay Partner
               </p>
-              <span id="follow" className="block mt-6 font-display text-sm font-bold uppercase text-white">
+              <span id="follow" className="block mt-6 font-display text-[17px] font-bold uppercase text-white">
                 Follow us
               </span>
               <SocialIcons labelledBy="follow" size="lg" className="mt-4" />
@@ -397,7 +397,7 @@ export function Footer() {
               <ul className="space-y-1.5 pl-2">
                 {COMPANY.map((l) => (
                   <li key={l.label}>
-                    <Link href={l.href} className={`block py-1 pointer-coarse:py-2 text-base text-[#E3EAED] ${linkCls}`}>
+                    <Link href={l.href} className={`block py-1 pointer-coarse:py-2 text-[17px] text-[#E3EAED] ${linkCls}`}>
                       {l.label}
                     </Link>
                   </li>
@@ -408,8 +408,8 @@ export function Footer() {
             {/* Column 3: Corporate locations */}
             <div className="md:pr-8 lg:px-8" aria-labelledby="h-locations">
               <FooterHeading id="h-locations">Corporate Locations</FooterHeading>
-              <p className="font-display text-base font-bold text-[#F59A16] mb-4">PAJASA Stay Solutions PVT LTD</p>
-              <address className="not-italic text-[14px] leading-relaxed text-[#D4DEE2] space-y-4">
+              <p className="font-display text-[17px] font-bold text-[#F59A16] mb-4">PAJASA Stay Solutions PVT LTD</p>
+              <address className="not-italic text-[17px] leading-7 text-[#D4DEE2] space-y-4">
                 {OFFICES.map((o) => (
                   <p key={o.city} className="flex gap-3">
                     <PinIcon />
@@ -427,7 +427,7 @@ export function Footer() {
             <div className="lg:pl-8" aria-labelledby="h-contact">
               <FooterHeading id="h-contact">Contact PAJASA</FooterHeading>
               <div className="flex items-center justify-between gap-3 mb-3">
-                <a href="tel:+917738777602" className={`inline-flex items-center gap-3 min-h-10 font-display text-base font-semibold tabular-nums text-white whitespace-nowrap ${linkCls}`}>
+                <a href="tel:+917738777602" className={`inline-flex items-center gap-3 min-h-10 font-display text-[17px] font-semibold tabular-nums text-white whitespace-nowrap ${linkCls}`}>
                   <svg className="w-6 h-6 shrink-0 text-[#F59A16]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                     <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z" />
                   </svg>
@@ -436,11 +436,12 @@ export function Footer() {
                 <CopyButton onClick={() => copy(PHONE, 'Phone number copied')} label="Copy phone number" />
               </div>
               <div className="flex items-center justify-between gap-3 mb-5">
-                <a href={`mailto:${EMAIL}`} className={`inline-flex items-center gap-3 min-h-10 min-w-0 text-[13px] text-white ${linkCls}`}>
+                <a href={`mailto:${EMAIL}`} className={`inline-flex items-center gap-3 min-h-10 min-w-0 text-[17px] text-white ${linkCls}`}>
                   <svg className="w-6 h-6 shrink-0 text-[#F59A16]" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                   </svg>
-                  <span className="truncate">{EMAIL}</span>
+                  {/* Wraps after the @ when the column is narrow, instead of cutting the address off */}
+                  <span className="break-words">{EMAIL.split('@')[0]}@<wbr />{EMAIL.split('@')[1]}</span>
                 </a>
                 <CopyButton onClick={() => copy(EMAIL, 'Email address copied')} label="Copy email address" />
               </div>
@@ -487,7 +488,7 @@ export function Footer() {
 
 function FooterHeading({ id, children }: { id: string; children: React.ReactNode }) {
   return (
-    <h2 id={id} className="font-display text-xl sm:text-[22px] font-bold text-white mb-7">
+    <h2 id={id} className="font-display text-[18px] font-bold text-white mb-7">
       {children}
       <span aria-hidden="true" className="block mt-3 h-1 w-24 rounded-full bg-[#F59A16]" />
     </h2>
