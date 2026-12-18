@@ -27,12 +27,13 @@ import { buildCityLandingHtml } from '@/components/city/cityLandingData';
 import { MUMBAI_LANDING_HTML } from '@/components/city/mumbaiLandingHtml';
 import { PUNE_LANDING_HTML } from '@/components/city/puneLandingHtml';
 import { areaPath, areaSlug } from '@/lib/areaLinks';
-import { propertyArea } from '@/lib/propertyAreas';
+import { areaDisplayName, propertyArea } from '@/lib/propertyAreas';
 import { listingsInLocation } from '@/lib/locationListings';
 import type { BackendCity, BackendProperty } from '@/lib/api';
 import { APARTMENT_TYPES, apartmentTypeBucket, formatCurrency, locationTypePath, typeFromSlug, typeTitle } from '@/lib/utils';
 import { BLOCKED_ROBOTS, SITE_INDEXABLE, SITE_NAME, absoluteUrl } from '@/lib/site';
 import { TypeLinks } from '@/components/city/TypeLinks';
+import { locationHeadings } from '@/lib/locationHeadings';
 
 // City pages that show a hand-designed landing instead of the database listing.
 // The old listing (LocationListing + the city's database content) is untouched:
@@ -310,6 +311,7 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
         page={r.page}
         basePath={locationTypePath(basePath, selectedType)}
         typeLabel={selectedType ? typeLabel : undefined}
+        heading={locationHeadings({ city: heroCity, area: segs.length >= 3 ? areaDisplayName(r.city.name, heroCity) : undefined, type: selectedType }).h2}
         heroProvided
       >
         <CityContent city={r.city} countryCode={r.countryCode} stats={getCityStats(items, selectedType)} parentName={isArea || r.city.taxonomy === 'listing-area' ? parentName : undefined} />
@@ -354,6 +356,7 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
             page={r.page}
             basePath={locationTypePath(areaUrl, selectedType)}
             typeLabel={selectedType ? typeLabel : undefined}
+            heading={locationHeadings({ city: parent.name, area: areaDisplayName(name, parent.name), type: selectedType }).h2}
             heroProvided
           >
             <CityContent city={area} countryCode={r.countryCode} stats={getCityStats(items, selectedType)} parentName={parent.name} guideOnly />

@@ -25,9 +25,11 @@ interface LocationListingProps {
   basePath?: string;
   /** Apartment type the listings are already filtered to ("2 BHK"), shown in the headings */
   typeLabel?: string;
+  /** Listings heading (H2) from the SEO heading templates (src/lib/locationHeadings.ts) */
+  heading?: string;
 }
 
-export function LocationListing({ countryCode: rawCountryCode, slug, city, initialProperties, page = 1, initialType = '', children, heroProvided = false, basePath, typeLabel }: LocationListingProps) {
+export function LocationListing({ countryCode: rawCountryCode, slug, city, initialProperties, page = 1, initialType = '', children, heroProvided = false, basePath, typeLabel, heading }: LocationListingProps) {
   const countryCode = rawCountryCode?.toLowerCase() || 'in';
   const slugArray = slug || [];
 
@@ -160,7 +162,7 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
             {city ? (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#3F3F3F]">
-                  {typeLabel ? `${typeLabel} Service Apartments in ${locationName}` : `Luxury Service Apartments in ${locationName}`}
+                  {heading || (typeLabel ? `${typeLabel} Service Apartments in ${locationName}` : `Luxury Service Apartments in ${locationName}`)}
                 </h2>
                 <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#F59A16] border border-[#F59A16] text-xs font-bold text-[#1f1f1f] shadow-2xs self-start sm:self-auto">
                   Showing {filteredProperties.length} {filteredProperties.length === 1 ? 'Property' : 'Properties'}
