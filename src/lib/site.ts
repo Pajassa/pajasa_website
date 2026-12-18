@@ -7,6 +7,18 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pajasa
 
 export const SITE_NAME = 'PAJASA Service Apartments';
 
+/**
+ * Search engines and AI crawlers may index the site only when SITE_INDEXABLE=true.
+ * Any other value (or none) blocks crawling everywhere: robots.txt disallows all,
+ * every page says noindex, and every response carries an X-Robots-Tag header.
+ * Test and preview servers stay out of Google; set it to true only on the live domain.
+ * Read at build time, so rebuild after changing it.
+ */
+export const SITE_INDEXABLE = process.env.SITE_INDEXABLE === 'true';
+
+/** robots metadata for every page while the site is not indexable */
+export const BLOCKED_ROBOTS = { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } };
+
 /** Absolute URL for a site path ("/in/mumbai/" -> "https://…/in/mumbai/"). */
 export function absoluteUrl(path = '/'): string {
   return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;

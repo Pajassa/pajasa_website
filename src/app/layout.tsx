@@ -5,7 +5,7 @@ import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { JsonLd } from '@/lib/seo';
-import { SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
+import { BLOCKED_ROBOTS, SITE_INDEXABLE, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
 
 // Business identity for search engines and AI answers (schema.org Organization + WebSite)
 const ORGANIZATION_LD = {
@@ -52,7 +52,9 @@ export const metadata: Metadata = {
   title: 'PAJASA Apartments | Service Apartments in India & Global Hubs',
   description: 'PAJASA Stay Solutions offers luxury serviced apartments for corporate housing across Mumbai, Pune, Delhi, Gurgaon, Bangalore, Hyderabad, Chennai, London, Singapore, Dubai, and New York.',
   keywords: 'serviced apartments, PAJASA apartments, corporate housing, executive stay, service apartment in Mumbai, service apartment in Pune, service apartment in Bangalore, service apartment in Delhi',
-  robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 },
+  robots: SITE_INDEXABLE
+    ? { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 }
+    : BLOCKED_ROBOTS,
   openGraph: { siteName: SITE_NAME, locale: 'en_IN', type: 'website' },
   icons: {
     icon: '/icon-32.png',

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { SourceSeo } from '@/lib/api';
-import { absoluteUrl, canonicalUrl, onSiteHost } from '@/lib/site';
+import { BLOCKED_ROBOTS, SITE_INDEXABLE, absoluteUrl, canonicalUrl } from '@/lib/site';
 
 // Metadata from the original site's Yoast values. Absent values are omitted, never generated.
 // The canonical is rendered by <SourceCanonical> because metadata URLs are rewritten by
@@ -39,7 +39,7 @@ export function sourceMetadata(seo: SourceSeo, ctx: SourceContext): Metadata {
     title: { absolute: resolveYoast(seo.title || TITLE_TEMPLATE[ctx.kind], ctx) },
     // No custom description and no template: Yoast outputs none, so suppress the site default
     description: seo.description ? resolveYoast(seo.description, ctx) : null,
-    robots: {
+    robots: !SITE_INDEXABLE ? BLOCKED_ROBOTS : {
       index: seo.is_robots_noindex !== '1',
       follow: seo.is_robots_nofollow !== '1',
       // Same preview directives Yoast sent on the original site

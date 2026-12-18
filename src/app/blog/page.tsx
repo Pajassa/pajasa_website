@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, Search } from 'lucide-react';
 import { fetchBlogs, getBlogImageUrl, type BackendBlog } from '@/lib/api';
+import { SITE_INDEXABLE } from '@/lib/site';
 import { journalSerif } from '@/components/blog/journalFont';
 import { WriteForUsForm } from '@/components/blog/WriteForUsForm';
 
@@ -19,7 +20,7 @@ export async function generateMetadata({ searchParams }: BlogListPageProps): Pro
     description:
       "PAJASA's Business Travel Blog offers a wealth of information on the latest trends, tips, and insights for corporate travellers",
     alternates: { canonical: page > 1 && !filtered ? `/blog/?page=${page}` : '/blog/' },
-    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+    ...(filtered && SITE_INDEXABLE ? { robots: { index: false, follow: true } } : {}),
   };
 }
 

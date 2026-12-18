@@ -68,6 +68,12 @@ const nextConfig: NextConfig = {
   async redirects() {
     return LEGACY_REDIRECTS;
   },
+  // Not live yet (SITE_INDEXABLE is not "true"): tell crawlers not to index any response,
+  // including images, PDFs and llms.txt. See src/lib/site.ts.
+  async headers() {
+    if (process.env.SITE_INDEXABLE === 'true') return [];
+    return [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] }];
+  },
   images: {
     unoptimized: false,
     deviceSizes: [640, 828, 1080, 1600],
