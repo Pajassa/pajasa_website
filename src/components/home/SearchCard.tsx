@@ -4,6 +4,7 @@ import React, { useEffect, useId, useRef, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation';
 import { BedDouble, Building2, Check, Loader2, MapPin, Search, X } from 'lucide-react';
 import type { BackendCity } from '@/lib/api';
+import { locationTypePath } from '@/lib/utils';
 import { areaPath, areaSlug } from '@/lib/areaLinks';
 import { areaDisplayName } from '@/lib/propertyAreas';
 
@@ -274,14 +275,11 @@ export function SearchCard({
     e.preventDefault();
     if (isSearching) return;
     if (!cityUri) return startSearch(() => router.push('/properties'));
-    const q = new URLSearchParams();
-    if (aptType) q.set('type', aptType);
-    const qs = q.toString() ? `?${q}` : '';
     const target = location
       ? (isInitialCity && location === initialArea && initialAreaHref)
         || (cityCountryCode === 'in' && citySlug ? areaPath(citySlug, location) : `/${cityUri}/${areaSlug(location)}/`)
       : `/${cityUri}/`;
-    startSearch(() => router.push(`${target}${qs}`));
+    startSearch(() => router.push(locationTypePath(target, aptType)));
   };
 
   return (

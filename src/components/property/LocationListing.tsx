@@ -21,9 +21,15 @@ interface LocationListingProps {
   initialType?: string;
   children?: React.ReactNode;
   heroProvided?: boolean;
+  /** Pagination base, e.g. "/in/mumbai/powai/2-bhk/" on a type page (default: the location URL) */
+  basePath?: string;
+  /** Apartment type the listings are already filtered to ("2 BHK"), shown in the headings */
+  typeLabel?: string;
+  /** Links to the location's apartment-type pages, shown above the grid */
+  typeNav?: React.ReactNode;
 }
 
-export function LocationListing({ countryCode: rawCountryCode, slug, city, initialProperties, page = 1, initialType = '', children, heroProvided = false }: LocationListingProps) {
+export function LocationListing({ countryCode: rawCountryCode, slug, city, initialProperties, page = 1, initialType = '', children, heroProvided = false, basePath, typeLabel, typeNav }: LocationListingProps) {
   const countryCode = rawCountryCode?.toLowerCase() || 'in';
   const slugArray = slug || [];
 
@@ -130,7 +136,7 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
         {!heroProvided && (city ? (
           <div className="mb-8 rounded-2xl bg-[#F5F1E8] px-6 py-10 sm:px-10 sm:py-14">
             <h1 className="text-3xl sm:text-4xl font-extrabold text-[#29264E] tracking-tight">
-              Luxury Service Apartments in {locationName}
+              {typeLabel ? `${typeLabel} Service Apartments in ${locationName}` : `Luxury Service Apartments in ${locationName}`}
             </h1>
           </div>
         ) : (
@@ -156,7 +162,7 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
             {city ? (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#3F3F3F]">
-                  Luxury Service Apartments in {locationName}
+                  {typeLabel ? `${typeLabel} Service Apartments in ${locationName}` : `Luxury Service Apartments in ${locationName}`}
                 </h2>
                 <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#F59A16] border border-[#F59A16] text-xs font-bold text-[#1f1f1f] shadow-2xs self-start sm:self-auto">
                   Showing {filteredProperties.length} {filteredProperties.length === 1 ? 'Property' : 'Properties'}
@@ -176,6 +182,8 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
               </Link>
             </div>
             )}
+
+            {typeNav}
 
             {filteredProperties.length === 0 ? (
               <div className="p-12 text-center bg-white border border-[#E8E8E8] rounded-2xl space-y-4 shadow-xs">
@@ -213,7 +221,7 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
 
             {paginated && !isFiltered && filteredProperties.length > PER_PAGE && (
               <Pagination
-                basePath={`/${city ? city.custom_uri : countryCode}/`}
+                basePath={basePath || `/${city ? city.custom_uri : countryCode}/`}
                 page={isFiltered ? 1 : page}
                 totalPages={Math.ceil(filteredProperties.length / PER_PAGE)}
               />

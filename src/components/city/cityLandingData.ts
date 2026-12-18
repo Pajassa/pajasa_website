@@ -177,7 +177,6 @@ export function buildCityLandingHtml(
 ): string {
   const cards = renderCityCards(items, city, itemsArePage ? undefined : page);
   const totalPages = Math.ceil(totalCount / PER_PAGE);
-  const query = type ? `?type=${encodeURIComponent(type)}` : '';
 
   const areas = propertyAreas(items, city);
   const typeBoxes = APARTMENT_TYPES.map(
@@ -192,7 +191,7 @@ export function buildCityLandingHtml(
   return linkOfficePills(linkAreaCardHeadings(linkAreaPills(template, city), city), city)
     .replace(
       '<!--CITY_CARDS-->',
-      cards + `\n          </div>\n          <div id="cityPagination" data-base="${esc(basePath)}" data-page="${page}" data-total="${n}" data-city-id="${cityId ?? ''}" data-type="${esc(type)}" class="mt-8">${cityPagerHtml(basePath, page, totalPages, query)}`,
+      cards + `\n          </div>\n          <div id="cityPagination" data-base="${esc(basePath)}" data-page="${page}" data-total="${n}" data-city-id="${cityId ?? ''}" data-type="${esc(type)}" class="mt-8">${cityPagerHtml(basePath, page, totalPages)}`,
     )
     .replaceAll('<!--CITY_AREAS-->', areas.map((a) => `\n                <option value="${esc(a)}">${esc(a)}</option>`).join(''))
     .replace('<!--CITY_TYPES-->', typeBoxes.join('') + '\n              ')

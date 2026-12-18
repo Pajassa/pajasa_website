@@ -1,3 +1,4 @@
+import { locationTypePath } from '../lib/utils';
 // 301 redirects for original WordPress URLs that have no page on the new site.
 // Each goes to the closest page that exists, so search rankings and old links carry over.
 // Every old URL not listed here already has the same address on the new site.
@@ -70,7 +71,7 @@ export const LEGACY_REDIRECTS: Redirect[] = [
   to('/in/jp/mumbai', '/in/mumbai/'),
   to('/in/jp/gurgaon', '/in/gurugram/'),
   to('/jp/hyderabad', '/in/hyderabad/'),
-  ...BHK_CITY_PAGES.map(([path, city, type]) => to(path, `/in/${city}/?type=${encodeURIComponent(type)}`)),
+  ...BHK_CITY_PAGES.map(([path, city, type]) => to(path, locationTypePath(`/in/${city}/`, type))),
 
   // Mumbai landing pages -> the matching city or area page
   to('/in/mumbai/corporate-serviced-apartments-in-mumbai', '/in/mumbai/'),

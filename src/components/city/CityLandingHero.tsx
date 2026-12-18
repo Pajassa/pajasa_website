@@ -1,5 +1,6 @@
 import { SearchCard } from '@/components/home/SearchCard';
 import { areaDisplayName } from '@/lib/propertyAreas';
+import { typeTitle } from '@/lib/utils';
 
 export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 'in', initialType = '' }: {
   city: string;
@@ -27,10 +28,12 @@ export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 
       <div className="relative max-w-7xl mx-auto flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8 justify-center sm:min-h-[440px] lg:min-h-[460px] px-4 sm:px-10 lg:px-8 py-6 sm:py-10">
         <div className="max-w-xl space-y-3 sm:space-y-5">
           <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]">
-            <span className="text-[#F59A16]">PREMIUM</span> Service Apartments in <span className="text-[#F59A16]">{location}</span>
+            {initialType
+              ? <><span className="text-[#F59A16]">{typeTitle(initialType)}</span> Service Apartments in <span className="text-[#F59A16]">{location}</span></>
+              : <><span className="text-[#F59A16]">PREMIUM</span> Service Apartments in <span className="text-[#F59A16]">{location}</span></>}
           </h1>
           <p className="text-sm sm:text-lg text-[#3F3F3F] font-medium leading-relaxed">
-            {`Fully Furnished Service Apartments in ${location} for Business Stays, Relocations & Extended Stays.`}
+            {`Fully Furnished ${initialType ? `${typeTitle(initialType)} ` : ''}Service Apartments in ${location} for Business Stays, Relocations & Extended Stays.`}
           </p>
         </div>
         <div className="w-full sm:max-w-sm lg:w-[380px] shrink-0 mx-auto lg:mx-0">

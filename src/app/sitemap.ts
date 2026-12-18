@@ -1,8 +1,11 @@
 import type { MetadataRoute } from 'next';
-import { fetchBlogs, fetchCities, fetchProperties } from '@/lib/api';
+import { fetchBlogs, fetchCities, fetchProperties, transformBackendProperty, type BackendProperty } from '@/lib/api';
+import { listingsInLocation } from '@/lib/locationListings';
+import { APARTMENT_TYPES, apartmentTypeBucket, locationTypePath } from '@/lib/utils';
 import { absoluteUrl } from '@/lib/site';
 
-// One sitemap with every indexable page: main pages, city and area pages, property pages
+// One sitemap with every indexable page: main pages, city and area pages, their apartment-type
+// pages, property pages
 // and blog posts (≈1,900 URLs, well under the 50,000 limit). Built from the live data, so
 // new or unpublished content shows up or drops out on its own.
 export const revalidate = 3600;
@@ -21,6 +24,19 @@ const STATIC_PAGES: { path: string; priority: number; changeFrequency: MetadataR
 const trimSlashes = (s: string) => s.replace(/^\/+|\/+$/g, '');
 const noindex = (seo?: { is_robots_noindex?: string | null } | null) => seo?.is_robots_noindex === '1';
 const date = (value?: string | null) => (value ? new Date(value) : undefined);
+
+/** Runs `fn` over `items`, `limit` at a time */
+async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+  const out: R[] = new Array(items.length);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i]);
+    }
+  }));
+  return out;
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [cities, properties, blogs] = await Promise.all([
@@ -45,6 +61,35 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: city.taxonomy === 'listing-city' ? 0.9 : 0.7,
     });
   }
+
+  // Apartment-type pages (/in/mumbai/2-bhk/, /in/mumbai/powai/studio/) that have listings.
+  // Each location's listings are fetched and matched exactly as its page does, so no empty
+  // type page is listed. Cached for an hour, like the sitemap.
+  const terms = cities.items.filter((term) => trimSlashes(term.custom_uri || '') && !noindex(term.seo));
+  const typesPerTerm = await mapLimit(terms, 8, async (term) => {
+    const res = await fetchProperties({ city_id: term.id, limit: 1000, sort_by: 'source_order', include_children: true, revalidateSeconds: 3600 })
+      .catch(() => ({ items: [] as BackendProperty[] }));
+    return new Set(listingsInLocation(res.items, term).map((p) => apartmentTypeBucket(transformBackendProperty(p))));
+  });
+  // Two location records can share one URL; the page shows only one of them, so list a
+  // type for such a URL only when every record sharing it has that type.
+  const typesPerUri = new Map<string, Set<string>>();
+  terms.forEach((term, i) => {
+    const uri = trimSlashes(term.custom_uri || '');
+    const seen = typesPerUri.get(uri);
+    typesPerUri.set(uri, seen ? new Set([...seen].filter((type) => typesPerTerm[i].has(type))) : typesPerTerm[i]);
+  });
+  terms.forEach((term) => {
+    const uri = trimSlashes(term.custom_uri || '');
+    for (const type of APARTMENT_TYPES) {
+      if (!typesPerUri.get(uri)?.has(type)) continue;
+      entries.push({
+        url: absoluteUrl(locationTypePath(`/${uri}/`, type)),
+        changeFrequency: 'weekly',
+        priority: term.taxonomy === 'listing-city' ? 0.8 : 0.6,
+      });
+    }
+  });
 
   for (const property of properties.items) {
     if (property.status && property.status !== 'publish') continue;

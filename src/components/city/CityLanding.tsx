@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { PER_PAGE } from '@/components/property/CityContent';
 import { cityPagerHtml } from '@/components/city/cityPager';
 import { areaPath } from '@/lib/areaLinks';
+import { locationTypePath } from '@/lib/utils';
 import type { BackendProperty } from '@/lib/api';
 
 type W = Window & Record<string, unknown>;
@@ -42,9 +43,8 @@ export function CityLanding({ html, guide }: { html: string; guide: ReactNode })
     const routePage = Number(pager?.dataset.page) || 1;
     const totalCount = Number(pager?.dataset.total) || cards.length;
     const cityId = Number(pager?.dataset.cityId);
-    // Type the server already filtered the cards by (?type=), so no refetch is needed for it
+    // On a type page (/in/mumbai/2-bhk/) the server already filtered the cards, so no refetch is needed
     const serverType = pager?.dataset.type || '';
-    const serverQuery = serverType ? `?type=${encodeURIComponent(serverType)}` : '';
     const cityName = (basePath.split('/')[2] || '').replace(/^./, (letter) => letter.toUpperCase());
     let filtered = false;
     let allCardsLoaded = false;
@@ -106,7 +106,7 @@ export function CityLanding({ html, guide }: { html: string; guide: ReactNode })
       badge.textContent = `Showing ${n} ${n === 1 ? 'Property' : 'Properties'}`;
       grid.classList.toggle('hidden', n === 0);
       empty.classList.toggle('hidden', n !== 0);
-      if (pager) pager.innerHTML = cityPagerHtml(basePath, current, totalPages, filtered ? '' : serverQuery);
+      if (pager) pager.innerHTML = cityPagerHtml(basePath, current, totalPages);
     };
     // Unfiltered: links load the real /page/N/ URL. Filtered: switch pages in place.
     const onPagerClick = (e: MouseEvent) => {
@@ -178,10 +178,8 @@ export function CityLanding({ html, guide }: { html: string; guide: ReactNode })
     const onAreaChange = () => {
       if (areaFilter.value === 'ALL') return applyFilters();
       const selectedTypes = typeBoxes.filter((box) => box.checked);
-      const query = new URLSearchParams();
-      if (selectedTypes.length === 1) query.set('type', selectedTypes[0].value);
-      const suffix = query.size ? `?${query}` : '';
-      router.push(`${areaPath(basePath.split('/')[2] || '', areaFilter.value)}${suffix}`);
+      const type = selectedTypes.length === 1 ? selectedTypes[0].value : '';
+      router.push(locationTypePath(areaPath(basePath.split('/')[2] || '', areaFilter.value), type));
     };
     const onTypeChange = () => applyFilters();
     areaFilter.addEventListener('change', onAreaChange);
@@ -194,6 +192,9 @@ export function CityLanding({ html, guide }: { html: string; guide: ReactNode })
     const qs = new URLSearchParams(window.location.search);
     if (qs.get('area') || qs.get('type')) {
       (w.heroSearch as (a: string, t: string) => void)(qs.get('area') || '', qs.get('type') || '');
+    } else if (serverType) {
+      // Type page: tick its type without refetching or scrolling
+      (w.heroSearch as (a: string, t: string, scroll: boolean) => void)('', serverType, false);
     } else {
       resetAllFilters();
     }
