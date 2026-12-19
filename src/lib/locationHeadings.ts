@@ -10,12 +10,12 @@ import { typeTitle } from '@/lib/utils';
  *   Type H2  per type below, ending "in {Area}"             (city type page: "in {City}")
  */
 const TYPE_H2: Record<string, (place: string) => string> = {
-  Studio: (p) => `Fully Furnished Studio Service Apartments for Short & Long Stays in ${p}`,
+  Studio: (p) => `Studio service apartments in ${p} for monthly basis in ${p}`,
   '1 RK': (p) => `Fully Furnished 1 RK Service Apartments for Short & Long Stays in ${p}`,
-  '1 BHK': (p) => `Fully Furnished 1 BHK Service Apartments for Short & Long Stays in ${p}`,
-  '2 BHK': (p) => `Spacious 2 BHK Service Apartments for Families & Business Travellers in ${p}`,
-  '3 BHK': (p) => `Premium 3 BHK Service Apartments for Families & Group Stays in ${p}`,
-  '4 BHK+': (p) => `Premium 4+ BHK Service Apartments for Large Families & Group Stays in ${p}`,
+  '1 BHK': (p) => `1 BHK Service Apartments for Short & Long Stays in ${p}`,
+  '2 BHK': (p) => `2 BHK Service Apartments for Families & Business Travellers in ${p}`,
+  '3 BHK': (p) => `3 BHK Service Apartments for Families & Group Stays in ${p}`,
+  '4 BHK+': (p) => `4 BHK Service Apartments for Large Families & Group Stays in ${p}`,
 };
 
 export function locationHeadings({ city, area, type }: { city: string; area?: string; type?: string }) {

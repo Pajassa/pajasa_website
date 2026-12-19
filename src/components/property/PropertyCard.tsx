@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import Link from 'next/link';
 import { Bath, Home, MapPin, Users } from 'lucide-react';
 import { Property } from '@/types';
@@ -10,10 +9,9 @@ import { getImageUrl } from '@/lib/api';
 interface PropertyCardProps {
   property: Property;
   badgeText?: string;
-  onBookNow?: (property: Property) => void;
 }
 
-export function PropertyCard({ property, badgeText, onBookNow }: PropertyCardProps) {
+export function PropertyCard({ property, badgeText }: PropertyCardProps) {
   const cardImage = getImageUrl(property.images?.[0]);
   const href = property.href || `/properties/${property.slug}`;
   const typeLabel =
@@ -21,14 +19,6 @@ export function PropertyCard({ property, badgeText, onBookNow }: PropertyCardPro
       ? badgeText
       : apartmentType(property);
   const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-
-  const handleEnquire = (e: React.MouseEvent) => {
-    if (onBookNow) {
-      e.preventDefault();
-      e.stopPropagation();
-      onBookNow(property);
-    }
-  };
 
   return (
     <article className="group relative bg-white border border-[#E8E8E8] rounded-2xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between h-full">
@@ -64,11 +54,10 @@ export function PropertyCard({ property, badgeText, onBookNow }: PropertyCardPro
               <span className="text-xs font-medium text-[#666666]"> / per night</span>
             </div>
             <Link
-              href={href}
-              onClick={handleEnquire}
-              className="relative z-10 text-xs font-bold text-[#E08905] underline hover:text-[#F59A16] whitespace-nowrap"
+              href={`${href}#booking-form`}
+              className="relative z-10 inline-flex items-center justify-center gap-2 rounded-full bg-[#f3bd5c] px-5 py-2.5 text-sm font-bold text-[#172033] shadow-sm hover:bg-[#e9a735] transition-colors whitespace-nowrap"
             >
-              {onBookNow ? 'Enquire' : 'View Property'} &rarr;
+              Enquire Now <span aria-hidden="true">→</span>
             </Link>
           </div>
         </div>

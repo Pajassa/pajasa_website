@@ -4,7 +4,6 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { Property } from '@/types';
-import { BookingModal } from '@/components/ui/BookingModal';
 import { Building2, MapPin, Search } from 'lucide-react';
 import { fetchProperties, transformBackendProperty, BackendCity } from '@/lib/api';
 import { APARTMENT_TYPES, apartmentTypeBucket } from '@/lib/utils';
@@ -62,8 +61,6 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
   const defaultArea = city || slugArray.length === 0 ? '' : locationName;
   const [selectedArea, setSelectedArea] = useState(defaultArea);
   const [selectedTypes, setSelectedTypes] = useState<string[]>(APARTMENT_TYPES.some((type) => type === initialType) ? [initialType] : []);
-  const [selectedProperty, setSelectedProperty] = useState<Property | null>(null);
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -124,11 +121,6 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
     setSelectedTypes([]);
   };
 
-  const handleBookNow = (prop: Property) => {
-    setSelectedProperty(prop);
-    setBookingModalOpen(true);
-  };
-
   return (
     <div className={`${heroProvided ? 'pt-12' : 'pt-36'} ${city ? '' : 'pb-20'} bg-[#FAFAF8] text-[#3F3F3F] min-h-screen`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -160,11 +152,11 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
           <div className="lg:col-span-12 space-y-6">
             {/* Top bar: area/city pages use the same heading + count badge as the city landing pages */}
             {city ? (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <h2 className="font-display font-extrabold text-2xl sm:text-3xl text-[#3F3F3F]">
                   {heading || (typeLabel ? `${typeLabel} Service Apartments in ${locationName}` : `Luxury Service Apartments in ${locationName}`)}
                 </h2>
-                <span className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#F59A16] border border-[#F59A16] text-xs font-bold text-[#1f1f1f] shadow-2xs self-start sm:self-auto">
+                <span className="inline-flex shrink-0 whitespace-nowrap items-center px-4 py-1.5 rounded-full bg-[#F59A16] border border-[#F59A16] text-xs font-bold text-[#1f1f1f] shadow-2xs self-start sm:self-auto">
                   Showing {filteredProperties.length} {filteredProperties.length === 1 ? 'Property' : 'Properties'}
                 </span>
               </div>
@@ -211,7 +203,6 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
                   <PropertyCard
                     key={property.id}
                     property={property}
-                    onBookNow={city ? undefined : handleBookNow}
                   />
                 ))}
               </div>
@@ -230,11 +221,6 @@ export function LocationListing({ countryCode: rawCountryCode, slug, city, initi
 
       {children}
 
-      <BookingModal
-        isOpen={bookingModalOpen}
-        onClose={() => setBookingModalOpen(false)}
-        selectedProperty={selectedProperty}
-      />
     </div>
   );
 }

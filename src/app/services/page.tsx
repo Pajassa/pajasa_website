@@ -1,135 +1,128 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
-  Briefcase,
-  CalendarClock,
-  CalendarDays,
-  CheckCircle2,
-  Home,
-  Phone,
-  Receipt,
-  Sparkles,
-  Users,
+  ArrowRight,
+  BriefcaseBusiness,
+  ClipboardPenLine,
+  Handshake,
+  House,
+  KeyRound,
+  PieChart,
+  Settings,
+  Torus,
 } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Services | PAJASA Service Apartments',
-  description:
-    'Serviced apartments for corporate stays, long-term monthly rentals, short stays, project teams and family relocations, with caretakers, housekeeping and GST invoices.',
+  title: 'Our Services | PAJASA Apartments',
+  description: 'Explore PAJASA serviced apartments, corporate housing, property management and other accommodation solutions.',
   alternates: { canonical: '/services/' },
 };
 
-const services = [
+const cities = [
+  { label: 'Mumbai', slug: 'mumbai' },
+  { label: 'Pune', slug: 'pune' },
+  { label: 'Delhi', slug: 'new-delhi' },
+  { label: 'Chennai', slug: 'chennai' },
+  { label: 'Bangalore', slug: 'bengaluru' },
+  { label: 'Hyderabad', slug: 'hyderabad' },
+  { label: 'Goa', slug: 'goa' },
+];
+
+const primaryServices = [
   {
-    icon: Briefcase,
+    title: 'Serviced Apartments',
+    icon: House,
+    description: 'Fully furnished apartments for short and extended stays, equipped with modern kitchens, high-speed Wi-Fi, housekeeping, and dedicated caretaker support for a seamless, hotel-free living experience across prime residential and business hubs.',
+  },
+  {
     title: 'Corporate Housing',
-    text: 'Serviced apartments for business travellers and executives, with centralized billing and a dedicated point of contact for your travel desk.',
+    icon: BriefcaseBusiness,
+    description: 'Comfortable, reliable accommodation for business travellers and teams, featuring centralized billing, valid B2B GST invoicing, flexible lease terms, and a dedicated point of contact tailored to your corporate travel desk.',
   },
   {
-    icon: CalendarDays,
-    title: 'Long Stay Monthly Rentals',
-    text: 'Fully furnished homes on monthly rates for assignments, relocations and extended stays, without the hassle of a lease.',
-  },
-  {
-    icon: CalendarClock,
-    title: 'Short Term Stays',
-    text: 'Flexible nightly stays for business trips, training programs and transit, with more space and privacy than a hotel room.',
-  },
-  {
-    icon: Users,
-    title: 'Group & Project Team Stays',
-    text: '2 BHK and 3 BHK apartments that let project teams and groups stay together comfortably at a lower cost per person.',
-  },
-  {
-    icon: Home,
-    title: 'Family & Relocation Stays',
-    text: 'Family-friendly apartments with kitchens and living areas, ideal while you settle into a new city.',
-  },
-  {
-    icon: Receipt,
-    title: 'GST Billing for Companies',
-    text: 'Valid B2B tax invoices under GSTIN so companies can claim input tax credit on business accommodation.',
+    title: 'Property Management',
+    icon: Settings,
+    description: 'End-to-end property operations for better owner returns, covering tenant sourcing, background verification, regular maintenance, digital rent collection, and transparent monthly reporting so your asset stays protected and profitable.',
   },
 ];
 
-const included = [
-  'Fully furnished studio, 1 BHK, 2 BHK and 3 BHK apartments',
-  'Equipped modular kitchen',
-  'High-speed Wi-Fi',
-  'Daily housekeeping',
-  'Dedicated caretaker',
-  '24/7 support by phone and WhatsApp',
-  'Transparent rates with no hidden fees',
+const otherServices = [
+  { title: 'Airbnb Management', icon: KeyRound },
+  { title: 'Guest house Management', icon: ClipboardPenLine },
+  { title: 'Fractional Investment', icon: PieChart },
+  { title: 'Japanese Expat Stays', icon: Torus },
+  { title: 'PAJASA Property Franchise', icon: Handshake },
+  { title: 'Rental Agreement Registration', icon: ClipboardPenLine },
 ];
 
 export default function ServicesPage() {
   return (
-    <div className="pt-36 pb-24 bg-[#FAFAF8] text-[#3F3F3F] min-h-screen">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-
-        {/* Banner */}
-        <div className="text-center max-w-3xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-orange-50 border border-orange-200 text-[#F59A16] text-xs font-extrabold uppercase tracking-wider">
-            <Sparkles className="w-4 h-4 text-[#F59A16]" />
-            <span>Our Services</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-[#3F3F3F] tracking-tight">
-            Serviced Apartments For <span className="text-[#F59A16]">Every Stay</span>
+    <main className="bg-[#faf9f6] text-[#22262c] pt-32">
+      <section className="mx-auto max-w-7xl px-4 pb-24 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+        <div className="text-center">
+          <p className="flex items-center justify-center gap-3 text-sm font-semibold uppercase tracking-[0.18em] text-[#f59111]">
+            <span className="h-0.5 w-8 bg-current" />What We Do<span className="h-0.5 w-8 bg-current" />
+          </p>
+          <h1 className="mt-5 text-5xl font-extrabold tracking-tight sm:text-6xl lg:text-7xl">
+            Our <span className="text-[#f59111]">Services</span>
           </h1>
-          <p className="text-sm sm:text-base text-[#666666] leading-relaxed">
-            Whether it&apos;s a few nights or a few months, PAJASA provides fully furnished serviced apartments with
-            dedicated caretakers for corporate guests, teams and families.
+          <p className="mx-auto mt-5 max-w-3xl text-lg leading-relaxed text-[#666b73] sm:text-xl">
+            Smart accommodation and property solutions, designed around people and businesses.
           </p>
         </div>
 
-        {/* Services grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="p-6 sm:p-8 rounded-2xl bg-white border border-[#E8E8E8] space-y-4 shadow-xs">
-              <div className="w-12 h-12 rounded-xl bg-orange-50 border border-orange-100 flex items-center justify-center">
-                <Icon className="w-6 h-6 text-[#F59A16]" />
+        <div className="mt-16 grid gap-6 lg:grid-cols-3">
+          {primaryServices.map(({ title, icon: Icon, description }) => (
+            <article key={title} className="flex h-full flex-col rounded-2xl border border-[#eae6df] bg-white p-8 shadow-sm sm:p-9">
+              <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#fff7eb] text-[#f59111]">
+                <Icon size={26} strokeWidth={2} aria-hidden="true" />
+              </span>
+              <h2 className="mt-8 text-2xl font-bold tracking-tight">{title}</h2>
+              <p className="mt-4 flex-1 text-base leading-7 text-[#666b73]">{description}</p>
+              <div className="mt-7 border-t border-[#eae6df] pt-5">
+                <ul className="flex flex-wrap gap-2">
+                  {cities.map((city) => (
+                    <li key={city.slug}>
+                      <Link href={`/in/${city.slug}/`} className="inline-block rounded-md border border-[#eae6df] bg-[#f7f6f3] px-3 py-1.5 text-sm text-[#34383e] transition-colors hover:border-[#f59111] hover:text-[#d67800]">
+                        {city.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <h2 className="text-lg font-extrabold">{title}</h2>
-              <p className="text-xs text-[#666666] leading-relaxed">{text}</p>
-            </div>
+            </article>
           ))}
         </div>
+      </section>
 
-        {/* Included with every stay */}
-        <div className="p-6 sm:p-10 rounded-2xl bg-white border border-[#E8E8E8] shadow-xs space-y-6">
-          <h2 className="text-2xl sm:text-3xl font-extrabold">Included With Every Stay</h2>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {included.map((item) => (
-              <li key={item} className="flex items-start gap-3 text-sm text-[#666666]">
-                <CheckCircle2 className="w-5 h-5 text-[#F59A16] shrink-0" />
-                <span>{item}</span>
-              </li>
+      <section className="border-t border-[#eae6df] bg-white py-20 sm:py-24">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Other Services</h2>
+          <span className="mt-4 block h-1 w-12 rounded-full bg-[#f59111]" />
+          <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+            {otherServices.map(({ title, icon: Icon }) => (
+              <div key={title} className="flex min-h-44 flex-col items-center justify-center rounded-2xl border border-[#eae6df] bg-[#faf9f6] px-4 py-6 text-center">
+                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#fff7eb] text-[#f59111]">
+                  <Icon size={25} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <h3 className="mt-5 text-base font-semibold leading-snug">{title}</h3>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
+      </section>
 
-        {/* CTA */}
-        <div className="rounded-2xl bg-[#3F3F3F] text-white p-8 sm:p-12 flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 text-center md:text-left">
-            <h2 className="text-2xl font-extrabold">Need a serviced apartment?</h2>
-            <p className="text-sm text-zinc-300">Tell us your city, dates and team size and we&apos;ll share options.</p>
+      <section className="border-t border-[#eae6df] px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-7 rounded-3xl bg-[linear-gradient(110deg,#22262c,#302925)] px-8 py-12 text-white sm:px-12 lg:flex-row lg:items-center">
+          <div>
+            <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Looking for the right property solution?</h2>
+            <p className="mt-3 text-lg text-[#c9c9cd]">Let&apos;s find the right fit for your stay or property.</p>
           </div>
-          <div className="flex flex-wrap justify-center gap-3">
-            <a
-              href="tel:+917738777602"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#F59A16] text-[#3F3F3F] font-extrabold text-sm hover:bg-[#e08a0b] transition-colors"
-            >
-              <Phone className="w-4 h-4" /> +91 77387 77602
-            </a>
-            <Link
-              href="/corporate"
-              className="inline-flex items-center px-6 py-3 rounded-xl border border-zinc-500 font-extrabold text-sm hover:border-[#F59A16] hover:text-[#F59A16] transition-colors"
-            >
-              Corporate Enquiry
-            </Link>
-          </div>
+          <Link href="/contact" className="inline-flex shrink-0 items-center justify-center gap-3 rounded-full bg-[#f59111] px-8 py-4 text-base font-semibold text-white transition-colors hover:bg-[#df8108]">
+            Talk to Our Team <ArrowRight size={20} aria-hidden="true" />
+          </Link>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }

@@ -371,7 +371,7 @@ export function PropertyDetail({ slug, initial }: PropertyDetailProps) {
           </div>
 
           {/* RIGHT SIDEBAR (~30%) */}
-          <div id="booking-form" className="self-start lg:col-span-5 lg:col-start-8 lg:row-start-1">
+          <div id="booking-form" className="self-start scroll-mt-28 lg:col-span-5 lg:col-start-8 lg:row-start-1">
             <StickyBookingCard property={property} />
             <div className="mt-6">
               <h2 className="mb-3 text-base font-extrabold text-[#3F3F3F]">Search Other Properties</h2>

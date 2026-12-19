@@ -149,7 +149,7 @@ export function renderCityCards(items: BackendProperty[], city: string, page?: n
                   <h3 class="font-display font-bold text-lg text-[#3F3F3F] group-hover:text-[#e08a0b] transition-colors break-words"><a href="${href}">${title}</a></h3>
                   <div class="mt-3 flex flex-wrap items-baseline justify-between gap-3">
                     <div>${price}</div>
-                    <a href="${href}" class="text-xs font-bold text-[#F59A16] hover:text-[#e08a0b] underline whitespace-nowrap">View Property →</a>
+                    <a href="${href}#booking-form" class="inline-flex items-center justify-center gap-2 rounded-full bg-[#f3bd5c] px-5 py-2.5 text-sm font-bold text-[#172033] shadow-sm hover:bg-[#e9a735] transition-colors whitespace-nowrap">Enquire Now <span aria-hidden="true">→</span></a>
                   </div>
                 </div>
               </div>
