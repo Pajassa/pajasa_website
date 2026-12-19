@@ -66,7 +66,11 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // Original WordPress URLs without a page here go to their closest match (see the file)
   async redirects() {
-    return LEGACY_REDIRECTS;
+    return [
+      // Yoast SEO's address for the sitemap; the index lists one sitemap per content type
+      { source: '/sitemap.xml', destination: '/sitemap_index.xml', permanent: true },
+      ...LEGACY_REDIRECTS,
+    ];
   },
   // Not live yet (SITE_INDEXABLE is not "true"): tell crawlers not to index any response,
   // including images, PDFs and llms.txt. See src/lib/site.ts.

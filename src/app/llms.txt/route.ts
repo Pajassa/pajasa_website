@@ -33,7 +33,7 @@ export async function GET() {
     '- GST-compliant invoicing for companies, with registered offices in Mumbai, Hyderabad and Gurugram.',
     '- Contact: +91 77387 77602, info@pajasaapartments.com. Corporate desk: Mon–Sat, 9 am–6 pm IST.',
     '',
-    `The full list of pages is in the XML sitemap: ${absoluteUrl('/sitemap.xml')}`,
+    `The full list of pages is in the XML sitemap: ${absoluteUrl('/sitemap_index.xml')}`,
     '',
     '## Main pages',
     link('Home', '/', 'overview of PAJASA serviced apartments'),
