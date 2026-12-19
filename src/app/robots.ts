@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next';
-import { SITE_INDEXABLE, SITE_URL, absoluteUrl } from '@/lib/site';
+import { headers } from 'next/headers';
+import { SITE_INDEXABLE } from '@/lib/site';
+import { requestOrigin } from '@/lib/sitemaps';
 
 // Search engines and AI crawlers may read every page. Only the internal API is kept out.
-// The sitemap line points at this site (the old WordPress robots.txt pointed at another domain).
+// The sitemap line points at the domain robots.txt is opened on, like the sitemaps themselves.
 const AI_CRAWLERS = [
   'GPTBot',
   'OAI-SearchBot',
@@ -16,15 +18,16 @@ const AI_CRAWLERS = [
   'CCBot',
 ];
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
   // Test/preview build: keep every crawler out, and don't advertise the sitemap
   if (!SITE_INDEXABLE) return { rules: [{ userAgent: '*', disallow: '/' }] };
+  const origin = requestOrigin(await headers());
   return {
     rules: [
       { userAgent: '*', allow: '/', disallow: ['/api/'] },
       { userAgent: AI_CRAWLERS, allow: '/', disallow: ['/api/'] },
     ],
-    sitemap: absoluteUrl('/sitemap_index.xml'),
-    host: SITE_URL,
+    sitemap: `${origin}/sitemap_index.xml`,
+    host: origin,
   };
 }

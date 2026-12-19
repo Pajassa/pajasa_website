@@ -1,8 +1,8 @@
 import { locationsKmlResponse } from '@/lib/sitemaps';
 
-// Every property's location, for the geo sitemap. Rebuilt at most once an hour.
-export const revalidate = 3600;
+// Every property's location, for the geo sitemap. Links use the domain this is opened on.
+export const dynamic = 'force-dynamic';
 
-export function GET() {
-  return locationsKmlResponse();
+export function GET(request: Request) {
+  return locationsKmlResponse(request);
 }

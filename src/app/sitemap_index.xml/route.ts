@@ -1,9 +1,10 @@
 import { sitemapIndexResponse } from '@/lib/sitemaps';
 
-// The sitemap index, as Yoast SEO served it on the original site. robots.txt points here,
-// and /sitemap.xml redirects here. Rebuilt from the live data at most once an hour.
-export const revalidate = 3600;
+// The sitemap index, grouped like Yoast SEO's. robots.txt points here and /sitemap.xml
+// redirects here. URLs use the domain this is opened on, so it runs on each request; the data
+// behind it is cached for an hour (see src/lib/sitemaps.ts).
+export const dynamic = 'force-dynamic';
 
-export function GET() {
-  return sitemapIndexResponse();
+export function GET(request: Request) {
+  return sitemapIndexResponse(request);
 }

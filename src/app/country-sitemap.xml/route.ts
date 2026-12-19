@@ -1,8 +1,9 @@
 import { sitemapResponse } from '@/lib/sitemaps';
 
-// Listed in /sitemap_index.xml. Rebuilt from the live data at most once an hour.
-export const revalidate = 3600;
+// Listed in /sitemap_index.xml. URLs use the domain this is opened on, so it runs on each
+// request; the data behind it is cached for an hour (see src/lib/sitemaps.ts).
+export const dynamic = 'force-dynamic';
 
-export function GET() {
-  return sitemapResponse('country');
+export function GET(request: Request) {
+  return sitemapResponse('country', request);
 }
