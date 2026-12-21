@@ -9,8 +9,16 @@
 
 import React, { useRef, useState } from 'react';
 import Link from 'next/link';
+import { Poppins } from 'next/font/google';
 import { ArrowRight, Award, Globe2, LockKeyhole, Mail, Map, MapPin, Phone, Settings2, Star } from 'lucide-react';
 import { LOCATIONS_DATA } from '@/config/locationsData';
+
+const poppins = Poppins({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  display: 'swap',
+  variable: '--font-poppins',
+});
 
 type Item = { label: string; href: string };
 type Group = { id: string; label: string; href: string; children: Item[] };
@@ -216,9 +224,9 @@ export function Footer() {
   };
 
   return (
-    <footer id="pajasa-footer" className="bg-[#071522] text-[#aebbc6] text-sm">
+    <footer id="pajasa-footer" className={`${poppins.className} ${poppins.variable} bg-[linear-gradient(120deg,#0b2030,#071725)] text-[#aebbc6] text-sm`}>
       {/* ============ 1. Directory ============ */}
-      <div className="border-b border-white/10 bg-[radial-gradient(ellipse_at_50%_115%,rgba(211,125,26,0.10),transparent_45%),linear-gradient(120deg,#0b2030,#071725)] pt-10 pb-9">
+      <div className="border-b border-white/10 pt-10 pb-9">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-[#9baebb]">Explore our destinations</p>
           <div className="border-b border-white/10">
@@ -336,7 +344,7 @@ export function Footer() {
       </div>
 
       {/* ============ 2. Brand | Quick links | Corporate locations | Contact ============ */}
-      <div className="bg-[#08121f] py-11 lg:py-12">
+      <div className="py-11 lg:py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1fr_0.8fr_1fr] gap-x-12 gap-y-10">
             {/* Column 1: Brand + socials */}
@@ -413,7 +421,7 @@ export function Footer() {
       </div>
 
       {/* ============ 3. Bottom bar ============ */}
-      <div className="bg-[#08121f] border-t border-white/10 py-4">
+      <div className="border-t border-white/10 py-4">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-center items-center gap-x-2 gap-y-1 text-center text-[11px] text-[#94a3af]">
           <span>© {new Date().getFullYear()} PAJASA Stay Solutions Pvt Ltd. All rights reserved.</span>
           <span>|</span><Link href="/terms-and-conditions/" className={linkCls}>Terms of Service</Link>

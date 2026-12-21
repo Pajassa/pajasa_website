@@ -41,6 +41,16 @@ h1, h2, h3, h4, .font-display {
   letter-spacing: -0.02em;
 }
 
+#pajasa-footer,
+#pajasa-footer h1,
+#pajasa-footer h2,
+#pajasa-footer h3,
+#pajasa-footer h4,
+#pajasa-footer .font-display {
+  font-family: var(--font-poppins), 'Poppins', system-ui, -apple-system, sans-serif;
+  letter-spacing: normal;
+}
+
 body {
   background-color: #fafaf8;
   color: #3f3f3f;
