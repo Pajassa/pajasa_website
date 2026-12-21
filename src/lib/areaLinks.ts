@@ -18,6 +18,12 @@ const AREA_ALIASES: Record<string, Record<string, string>> = {
   },
   pune: {
     hinjawadi: 'hinjewadi',
+    // Area pages whose URL differs from their name
+    camp: 'camp-pune',
+    'koregaon-park-annexe': 'mundhwa',
+    'pimpri-chinchwad': 'dighi',
+    'viman-nagar': 'vimannagar',
+    magarpatta: 'magarpatta-city',
   },
 };
 

@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PropertyDetail } from '@/components/property/PropertyDetail';
 import { fetchPropertyBySlug } from '@/lib/api';
-import { SourceCanonical, sourceMetadata } from '@/lib/seo';
+import { SourceCanonical } from '@/lib/seo';
+import { listingMetadata } from '@/lib/pageTitles';
 
 interface PropertyDetailPageProps {
   params: Promise<{
@@ -17,8 +18,9 @@ async function load(slug: string) {
 export async function generateMetadata({ params }: PropertyDetailPageProps): Promise<Metadata> {
   const prop = await load((await params).slug);
   if (!prop) return {};
-  // Listings added in the new dashboard have no Yoast data: the original title template applies
-  return sourceMetadata(prop.seo || {}, { kind: 'post', name: prop.title });
+  // Listings added in the new dashboard have no Yoast data: the original title template applies.
+  // A title another page already uses gets a qualifier (see src/lib/pageTitles.ts).
+  return listingMetadata(prop);
 }
 
 export default async function PropertyDetailPage({ params }: PropertyDetailPageProps) {

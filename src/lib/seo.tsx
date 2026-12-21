@@ -13,7 +13,7 @@ const TITLE_TEMPLATE = {
   post: '%%title%% By PAJASA', // title-estate_property
 };
 
-interface SourceContext {
+export interface SourceContext {
   kind: 'term' | 'post';
   name: string;
   page?: number;
@@ -34,9 +34,15 @@ function resolveYoast(template: string, ctx: SourceContext): string {
   return out.replace(/\s+/g, ' ').trim();
 }
 
-export function sourceMetadata(seo: SourceSeo, ctx: SourceContext): Metadata {
+/** The page title Yoast would output: the custom title, else the post type's template */
+export function sourceTitle(seo: SourceSeo, ctx: SourceContext): string {
+  return resolveYoast(seo.title || TITLE_TEMPLATE[ctx.kind], ctx);
+}
+
+/** `title` replaces the Yoast title (used to keep titles unique across the site) */
+export function sourceMetadata(seo: SourceSeo, ctx: SourceContext, title?: string): Metadata {
   return {
-    title: { absolute: resolveYoast(seo.title || TITLE_TEMPLATE[ctx.kind], ctx) },
+    title: { absolute: title || sourceTitle(seo, ctx) },
     // No custom description and no template: Yoast outputs none, so suppress the site default
     description: seo.description ? resolveYoast(seo.description, ctx) : null,
     robots: !SITE_INDEXABLE ? BLOCKED_ROBOTS : {

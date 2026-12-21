@@ -4,6 +4,7 @@ import { listingsInLocation } from '@/lib/locationListings';
 import { APARTMENT_TYPES, apartmentTypeBucket, locationTypePath } from '@/lib/utils';
 import { SITE_NAME, sitemapOrigin } from '@/lib/site';
 import { loadSitemapData } from '@/lib/sitemapData';
+import { isGuestRecord } from '@/lib/uniqueTitles';
 
 /** A page path ("/in/mumbai/") and its last change as an ISO date. Paths cache well; URLs would not. */
 interface SitemapEntry {
@@ -116,7 +117,8 @@ function countryEntries(properties: BackendProperty[], cities: BackendCity[]): S
 
 async function buildSnapshot() {
   const { properties, blogs, cities, atLocation } = await loadSitemapData();
-  const published = properties.filter(p => (!p.status || p.status === 'publish') && !noindex(p.seo));
+  // Guest booking records copied from a listing are kept out of search (see isGuestRecord)
+  const published = properties.filter(p => (!p.status || p.status === 'publish') && !noindex(p.seo) && !isGuestRecord(p));
   const located = published.filter(p => p.latitude != null && p.longitude != null);
   const newest = latest([...published.map(p => toIso(p.updated_at)), toIso(blogs[0]?.updated_at || blogs[0]?.created_at)]);
   const { city, area } = await locationEntries(cities, atLocation);

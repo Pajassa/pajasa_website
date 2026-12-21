@@ -5,7 +5,9 @@ import { LocationListing } from '@/components/property/LocationListing';
 import { PropertyDetail } from '@/components/property/PropertyDetail';
 import { CityContent, CityEnquiry, CityGuide, getCityStats, PER_PAGE } from '@/components/property/CityContent';
 import { fetchCityByUri, fetchProperties, fetchPropertyByUri, getImageUrl, transformBackendProperty } from '@/lib/api';
-import { JsonLd, SourceCanonical, breadcrumbLd, sourceMetadata } from '@/lib/seo';
+import { JsonLd, SourceCanonical, breadcrumbLd } from '@/lib/seo';
+import { listingMetadata, locationMetadata, realAreaUri } from '@/lib/pageTitles';
+import { LOCATIONS_DATA } from '@/config/locationsData';
 
 // "in/mumbai/powai" -> Home > Mumbai > Powai, using known names where we have them
 function locationCrumbs(uri: string, names: (string | null | undefined)[]): [string, string][] {
@@ -213,15 +215,33 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
     const place = isArea && parentName ? `${r.city.name}, ${parentName}` : r.city.name;
     return typePageMetadata({ type: r.type, place, items, basePath: `/${r.uri}/`, page: r.page });
   }
-  if (r.kind === 'city' && r.city.seo) {
-    return sourceMetadata(r.city.seo, { kind: 'term', name: r.city.name, page: r.page, totalPages: Math.ceil(r.city.count / PER_PAGE) });
-  }
-  if (r.kind === 'legacy' && r.type && r.parts.length === 3) {
+  if (r.kind === 'city') return locationMetadata(r.city, r.uri, r.page, Math.ceil(r.city.count / PER_PAGE));
+  if (r.kind === 'property') return listingMetadata(r.property);
+  // A made-up area URL redirects to the real area page (see the page below)
+  if (r.parts.length === 3 && await realAreaUri(r.parts)) return {};
+  if (r.parts.length === 3) {
     const area = await loadNamedArea(r.parts.join('/'));
-    if (area) return typePageMetadata({ type: r.type, place: `${area.name}, ${area.parent.name}`, items: area.items, basePath: `/${r.parts.join('/')}/`, page: r.page });
+    if (area) {
+      const place = `${area.name}, ${area.parent.name}`;
+      if (r.type) return typePageMetadata({ type: r.type, place, items: area.items, basePath: `/${r.parts.join('/')}/`, page: r.page });
+      return plainMetadata(`Service Apartments in ${place} | PAJASA${r.page > 1 ? ` - Page ${r.page}` : ''}`,
+        `Fully furnished service apartments in ${place} for corporate and long stays: ${area.items.length} listing${area.items.length === 1 ? '' : 's'} with Wi-Fi, housekeeping and GST invoices. Enquire with PAJASA.`);
+    }
   }
-  if (r.kind === 'property' && r.property.seo) return sourceMetadata(r.property.seo, { kind: 'post', name: r.property.title });
+  // Country code or old URL prefix without a city page (/in/, /ae/, /kawasaki/): its listings
+  if (r.parts.length === 1 && !r.type) {
+    const code = r.parts[0];
+    const country = LOCATIONS_DATA.find((c) => c.code === code)?.country;
+    const name = country || code.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+    const title = country ? `Service Apartments in ${country} | PAJASA` : `${name} Service Apartment Listings | PAJASA`;
+    return plainMetadata(`${title}${r.page > 1 ? ` - Page ${r.page}` : ''}`,
+      `Browse PAJASA's fully furnished service apartments in ${name} for corporate housing and extended stays, with housekeeping, Wi-Fi and GST invoices.`);
+  }
   return {};
+}
+
+function plainMetadata(title: string, description: string): Metadata {
+  return { title: { absolute: title }, description, openGraph: { title, description, siteName: SITE_NAME, type: 'website', locale: 'en_IN' } };
 }
 
 export default async function LocationPropertiesPage({ params, searchParams }: LocationPageProps) {
@@ -323,6 +343,9 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
   // Some named neighbourhoods do not have a backend taxonomy page yet. Keep
   // their internal links useful by showing that area's listings under its URL.
   if (r.parts.length === 3) {
+    // /in/pune/viman-nagar/ repeats the real area page /in/pune/vimannagar/: send it there for good
+    const real = await realAreaUri(r.parts);
+    if (real) permanentRedirect(locationTypePath(`/${real}/`, selectedType, r.page));
     const found = await loadNamedArea(r.parts.join('/'));
     if (found) {
       const { parent, name, items } = found;
