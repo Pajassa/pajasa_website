@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { LEGACY_REDIRECTS } from "./src/config/legacyRedirects";
+import { SITE_INDEXABLE } from "./src/lib/site";
 
 const cfDomain = (process.env.CLOUDFRONT_DOMAIN || process.env.NEXT_PUBLIC_CLOUDFRONT_URL || '')
   .replace(/^https?:\/\//, '')
@@ -75,7 +76,7 @@ const nextConfig: NextConfig = {
   // Not live yet (SITE_INDEXABLE is not "true"): tell crawlers not to index any response,
   // including images, PDFs and llms.txt. See src/lib/site.ts.
   async headers() {
-    if (process.env.SITE_INDEXABLE === 'true') return [];
+    if (SITE_INDEXABLE) return [];
     return [{ source: '/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }] }];
   },
   images: {

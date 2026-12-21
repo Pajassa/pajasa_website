@@ -1,6 +1,6 @@
 import { Property } from '@/types';
 
-const getApiBaseUrl = () => {
+export const getApiBaseUrl = () => {
   if (typeof window === 'undefined') {
     return process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8001';
   }
@@ -164,6 +164,12 @@ export interface PaginatedResponse<T> {
   total_pages: number;
 }
 
+export class BackendListError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
 export function transformBackendProperty(p: BackendProperty): Property {
   const imageList = (p.gallery_images && p.gallery_images.length > 0)
     ? (p.featured_image ? [p.featured_image, ...p.gallery_images] : p.gallery_images)
@@ -279,6 +285,7 @@ export function transformBackendProperty(p: BackendProperty): Property {
 // ---------------- PROPERTY API ----------------
 
 export async function fetchProperties(params?: {
+  signal?: AbortSignal;
   page?: number;
   limit?: number;
   search?: string;
@@ -305,13 +312,14 @@ export async function fetchProperties(params?: {
 
   const baseUrl = getApiBaseUrl();
   const res = await fetch(`${baseUrl}/api/properties?${queryParams.toString()}`, {
+    signal: params?.signal,
     ...(typeof window === 'undefined' && params?.revalidateSeconds
       ? { next: { revalidate: params.revalidateSeconds, tags: ['properties'] } }
       : { cache: 'no-store' as const }),
   });
 
   if (!res.ok) {
-    throw new Error('Failed to fetch properties from backend');
+    throw new BackendListError('Failed to fetch properties from backend', res.status);
   }
 
   return res.json();
@@ -356,6 +364,7 @@ export async function fetchCityByUri(uri: string, revalidateSeconds?: number): P
 }
 
 export async function fetchCities(params?: {
+  signal?: AbortSignal;
   page?: number;
   limit?: number;
   search?: string;
@@ -367,11 +376,12 @@ export async function fetchCities(params?: {
 
   const baseUrl = getApiBaseUrl();
   const res = await fetch(`${baseUrl}/api/cities?${queryParams.toString()}`, {
+    signal: params?.signal,
     cache: 'no-store',
   });
 
   if (!res.ok) {
-    throw new Error('Failed to fetch cities from backend');
+    throw new BackendListError('Failed to fetch cities from backend', res.status);
   }
 
   return res.json();
@@ -380,6 +390,7 @@ export async function fetchCities(params?: {
 // ---------------- BLOG API ----------------
 
 export async function fetchBlogs(params?: {
+  signal?: AbortSignal;
   page?: number;
   limit?: number;
   search?: string;
@@ -397,11 +408,12 @@ export async function fetchBlogs(params?: {
 
   const baseUrl = getApiBaseUrl();
   const res = await fetch(`${baseUrl}/api/blogs?${queryParams.toString()}`, {
+    signal: params?.signal,
     cache: 'no-store',
   });
 
   if (!res.ok) {
-    throw new Error('Failed to fetch blog articles from backend');
+    throw new BackendListError('Failed to fetch blog articles from backend', res.status);
   }
 
   return res.json();

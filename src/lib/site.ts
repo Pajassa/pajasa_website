@@ -1,9 +1,10 @@
 /**
- * The site's public address. Canonicals, the sitemap, robots.txt and structured data
- * all use it, so moving to another domain is one setting: NEXT_PUBLIC_SITE_URL.
+ * The site's public address for canonicals and structured data.
  * Defaults to the original WordPress domain, whose URLs this site keeps.
  */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://www.pajasaapartments.com').replace(/\/+$/, '');
+export const PRODUCTION_ORIGIN = 'https://www.pajasaapartments.com';
+const TEST_ORIGIN = 'https://pajasa.pajasa.com';
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || PRODUCTION_ORIGIN).replace(/\/+$/, '');
 
 export const SITE_NAME = 'PAJASA Service Apartments';
 
@@ -14,7 +15,21 @@ export const SITE_NAME = 'PAJASA Service Apartments';
  * Test and preview servers stay out of Google; set it to true only on the live domain.
  * Read at build time, so rebuild after changing it.
  */
-export const SITE_INDEXABLE = process.env.SITE_INDEXABLE === 'true';
+export const SITE_INDEXABLE = process.env.SITE_INDEXABLE === 'true' && SITE_URL === PRODUCTION_ORIGIN;
+
+// Testing currently keeps production canonicals. Allow its exact HTTPS origin only
+// on a blocked build. Proxy headers must never switch an indexable build to testing.
+export function sitemapOrigin(headers: Headers): string {
+  if (SITE_INDEXABLE) return PRODUCTION_ORIGIN;
+  if (SITE_URL === TEST_ORIGIN) return TEST_ORIGIN;
+  const host = headers.get('host')?.toLowerCase();
+  const forwarded = headers.get('x-forwarded-host')?.toLowerCase();
+  const protocol = headers.get('x-forwarded-proto')?.toLowerCase();
+  if (host && `https://${host}` === TEST_ORIGIN) return TEST_ORIGIN;
+  if ((!host || /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host)) &&
+      protocol === 'https' && `https://${forwarded}` === TEST_ORIGIN) return TEST_ORIGIN;
+  return PRODUCTION_ORIGIN;
+}
 
 /** robots metadata for every page while the site is not indexable */
 export const BLOCKED_ROBOTS = { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } };
