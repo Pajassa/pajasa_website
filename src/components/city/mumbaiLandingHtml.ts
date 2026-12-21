@@ -785,9 +785,9 @@ export const MUMBAI_LANDING_HTML = `
         </div>
 
         <div class="flex flex-col sm:flex-row items-center gap-4 shrink-0 w-full sm:w-auto">
-          <button type="button" onclick="openEnquireModal('Corporate Priority Callback')" class="w-full sm:w-auto px-7 py-4 bg-[#F59A16] hover:bg-[#e08a0b] text-[#3F3F3F] font-display font-bold text-sm sm:text-base rounded-2xl shadow-lg transition-all cursor-pointer text-center">
+          <a href="#enquire" class="w-full sm:w-auto px-7 py-4 bg-[#F59A16] hover:bg-[#e08a0b] text-[#3F3F3F] font-display font-bold text-sm sm:text-base rounded-2xl shadow-lg transition-all text-center">
             Enquire Now
-          </button>
+          </a>
           <a href="https://api.whatsapp.com/send?phone=917738777602" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto px-7 py-4 bg-[#F59A16]/10 hover:bg-[#F59A16]/20 text-[#3F3F3F] border border-[#E8E8E8] font-display font-bold text-sm sm:text-base rounded-2xl transition-all text-center flex items-center justify-center gap-2">
             <svg class="w-5 h-5 text-[#F59A16]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.86 9.86 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />

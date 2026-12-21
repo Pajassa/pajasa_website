@@ -104,6 +104,38 @@ const EMPTY_P = String.raw`\s*<p>(?:\s|&nbsp;|</?br\s*/?>)*</p>`;
 const stripEmptyListParagraphs = (html: string) =>
   html.replace(new RegExp(String.raw`(<(?:ul|ol)\b[^>]*>|</li>)(?:${EMPTY_P})+`, 'g'), '$1');
 
+// Normalize HTML pasted from Microsoft Word (soft line wraps, <o:p>, spacer <p><br></p>, fake "•   " bullets)
+function cleanPastedWordHtml(raw: string): string {
+  if (!/class\s*=\s*["']?Mso|<o:p\b/i.test(raw)) return raw;
+  let html = raw
+    .replace(/<o:p\b[^>]*>(?:\s|&nbsp;|\u00a0)*<\/o:p>/gi, '')
+    .replace(/<\/?o:p\b[^>]*>/gi, '');
+
+  // Collapse Word's 75-column source newlines inside paragraphs, headings, and list items
+  html = html.replace(/<(p|h[1-6]|li)\b([^>]*)>([\s\S]*?)<\/\1>/gi, (_, tag, attrs, inner) => {
+    const collapsed = inner
+      .replace(/(<br\s*\/?>)\s*\r?\n\s*/gi, '$1\n')
+      .replace(/\s*\r?\n\s*/g, ' ');
+    return `<${tag}${attrs}>${collapsed}</${tag}>`;
+  });
+
+  // Drop empty Word spacer paragraphs (<p class="MsoNormal"><br></p> / &nbsp;)
+  html = html.replace(/<p\b[^>]*>(?:\s|&nbsp;|\u00a0|<br\s*\/?>)*<\/p>/gi, '');
+
+  // Turn consecutive Word bullet paragraphs (<p>•&nbsp;&nbsp;...</p>) into a real <ul><li> list
+  html = html.replace(
+    /(?:<p\b[^>]*>\s*(?:•|&#8226;|&bull;|·)(?:\s|&nbsp;|\u00a0)+([\s\S]*?)<\/p>\s*)+/gi,
+    (block) => {
+      const items = [...block.matchAll(/<p\b[^>]*>\s*(?:•|&#8226;|&bull;|·)(?:\s|&nbsp;|\u00a0)+([\s\S]*?)<\/p>/gi)]
+        .map((m) => `<li>${m[1].trim()}</li>`)
+        .join('\n');
+      return `<ul>\n${items}\n</ul>\n`;
+    },
+  );
+
+  return html;
+}
+
 export function renderWpContent(raw: string | null | undefined): string {
-  return stripEmptyListParagraphs(wptexturizeQuotes(wpautop(raw || '')));
+  return stripEmptyListParagraphs(wptexturizeQuotes(wpautop(cleanPastedWordHtml(raw || ''))));
 }

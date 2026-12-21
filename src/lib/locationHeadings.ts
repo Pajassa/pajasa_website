@@ -3,7 +3,7 @@ import { typeTitle } from '@/lib/utils';
 /**
  * H1 and H2 for city, area and apartment-type pages, from the SEO heading templates:
  *   City H1  Service Apartments in {City}
- *   City H2  Explore Fully Furnished 1, 2 & 3 BHK Service Apartments in {City}
+ *   City H2  Fully Furnished 1, 2 & 3 BHK Service Apartments in {City}
  *   Area H1  Service Apartments in {Area}, {City}
  *   Area H2  Explore Furnished Service Apartments in {Area} for Short & Long Stays
  *   Type H1  {Type} Service Apartments in {Area}, {City}   (city type page: … in {City})
@@ -29,6 +29,6 @@ export function locationHeadings({ city, area, type }: { city: string; area?: st
     ? TYPE_H2[type](place)
     : hasArea
       ? `Explore Furnished Service Apartments in ${place} for Short & Long Stays`
-      : `Explore Fully Furnished 1, 2 & 3 BHK Service Apartments in ${city}`;
+      : `Fully Furnished 1, 2 & 3 BHK Service Apartments in ${city}`;
   return { h1, h2, typeLabel, fullPlace };
 }

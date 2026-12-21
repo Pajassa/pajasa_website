@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 
@@ -31,13 +30,10 @@ export function WhyEnterprisesChooseUs() {
               apartments.
             </p>
           </div>
-          <Link
-            href="/properties"
-            className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#F59A16] hover:bg-[#e08a0b] text-[#1f1f1f] font-bold text-sm shadow-md transition-all hover:-translate-y-0.5"
-          >
+          <div className="mt-8 inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#F59A16] text-[#1f1f1f] font-bold text-sm shadow-md">
             <span>Explore Properties</span>
             <ArrowRight className="w-4 h-4" />
-          </Link>
+          </div>
         </motion.div>
 
         {/* Image */}
