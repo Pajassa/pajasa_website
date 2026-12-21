@@ -19,37 +19,13 @@ type TabKey = 'cities' | 'services' | 'global';
 // ---------- Directory data ----------
 const india = LOCATIONS_DATA.find((c) => c.code === 'in');
 
-// Area pages that exist on the site for cities listed under "Other Indian Cities"
-const EXTRA_AREAS: Record<string, [string, string][]> = {
-  'New Delhi': [
-    ['Connaught Place', 'connaught-place'], ['Saket', 'saket'], ['Nehru Place', 'nehru-place'],
-    ['Greater Kailash', 'greater-kailash'], ['Hauz Khas', 'hauz-khas'], ['Vasant Kunj', 'vasant-kunj'],
-    ['Defence Colony', 'defence-colony'], ['Lajpat Nagar', 'lajpat-nagar'], ['South Extension', 'south-extension'],
-    ['Dwarka', 'dwarka'], ['Chanakyapuri', 'chanakyapuri'], ['AIIMS', 'aiims'],
-  ],
-  Gurugram: [
-    ['Cyber City', 'cyber-city'], ['DLF Phase 1', 'dlf-phase-1'], ['DLF Phase 2', 'dlf-phase-2'],
-    ['Sohna Road', 'sohna-road'], ['MG Road', 'mg-road'], ['Udyog Vihar', 'udyog-vihar'],
-    ['Sushant Lok', 'sushant-lok'], ['South City 1', 'south-city-1'], ['Medanta Hospital', 'medanta-hospital'],
-  ],
-  Noida: [['Sector 26', 'sector-26'], ['Sector 105', 'sector-105'], ['Sector 135', 'sector-135']],
-  Goa: [
-    ['Calangute Beach', 'calangute-beach'], ['Candolim Beach', 'candolim-beach'], ['Baga Beach', 'baga-beach'],
-    ['Anjuna Beach', 'anjuna-beach'], ['Vagator Beach', 'vagator-beach'], ['Colva Beach', 'colva-beach'],
-    ['Palolem Beach', 'palolem-beach'], ['Miramar Beach', 'miramar-beach'], ['South Goa', 'south-goa'],
-  ],
-};
-
 const CITY_GROUPS: Group[] = (india?.cities ?? []).flatMap((city) => {
   if (city.name === 'Other Indian Cities') {
     return (city.locations ?? []).map((l) => ({
       id: `c-${l.slug}`,
       label: `Service Apartments in ${l.name}`,
       href: l.slug,
-      children: (EXTRA_AREAS[l.name] ?? []).map(([name, slug]) => ({
-        label: `Service Apartments in ${name}, ${l.name}`,
-        href: `${l.slug}${slug}/`,
-      })),
+      children: [],
     }));
   }
   return [
@@ -57,9 +33,7 @@ const CITY_GROUPS: Group[] = (india?.cities ?? []).flatMap((city) => {
       id: `c-${city.slug}`,
       label: `Service Apartments in ${city.name}`,
       href: city.slug,
-      children: (city.locations ?? [])
-        .filter((l) => l.slug !== city.slug)
-        .map((l) => ({ label: `Service Apartments in ${l.name}, ${city.name}`, href: l.slug })),
+      children: [],
     },
   ];
 });

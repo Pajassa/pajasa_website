@@ -196,7 +196,7 @@ async function buildEntries(name: SitemapName): Promise<SitemapEntry[]> {
 }
 
 /** A sitemap's entries, rebuilt from the live data at most once an hour */
-const sitemapEntries = unstable_cache(buildEntries, ['sitemap-entries-v1'], { revalidate: 3600 });
+const sitemapEntries = unstable_cache(buildEntries, ['sitemap-entries-v1'], { revalidate: 3600, tags: ['properties', 'sitemaps'] });
 
 const lastmodTag = (iso?: string) => (iso ? `<lastmod>${iso.replace(/\.\d{3}Z$/, '+00:00')}</lastmod>` : '');
 
@@ -232,7 +232,7 @@ const placemarks = unstable_cache(async (): Promise<Placemark[]> =>
   (await publishedProperties())
     .filter((p) => p.latitude != null && p.longitude != null)
     .map((p) => ({ title: p.title, address: p.address || undefined, path: propertyPath(p), latitude: p.latitude!, longitude: p.longitude! })),
-['sitemap-placemarks-v1'], { revalidate: 3600 });
+['sitemap-placemarks-v1'], { revalidate: 3600, tags: ['properties', 'sitemaps'] });
 
 /** KML with a placemark for every property that has coordinates (listed in the geo sitemap) */
 export async function locationsKmlResponse(request: Request): Promise<Response> {

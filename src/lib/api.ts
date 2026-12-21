@@ -306,7 +306,7 @@ export async function fetchProperties(params?: {
   const baseUrl = getApiBaseUrl();
   const res = await fetch(`${baseUrl}/api/properties?${queryParams.toString()}`, {
     ...(typeof window === 'undefined' && params?.revalidateSeconds
-      ? { next: { revalidate: params.revalidateSeconds } }
+      ? { next: { revalidate: params.revalidateSeconds, tags: ['properties'] } }
       : { cache: 'no-store' as const }),
   });
 
@@ -349,7 +349,7 @@ export async function fetchPropertyByUri(uri: string): Promise<BackendProperty |
 export async function fetchCityByUri(uri: string, revalidateSeconds?: number): Promise<BackendCity | null> {
   const res = await fetch(`${getApiBaseUrl()}/api/cities/uri?path=${encodeURIComponent(uri)}`, {
     ...(typeof window === 'undefined' && revalidateSeconds
-      ? { next: { revalidate: revalidateSeconds } }
+      ? { next: { revalidate: revalidateSeconds, tags: ['cities', 'properties'] } }
       : { cache: 'no-store' as const }),
   });
   return res.ok ? res.json() : null;

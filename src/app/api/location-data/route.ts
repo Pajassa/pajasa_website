@@ -44,8 +44,8 @@ export async function GET(request: Request) {
       if (!city) return Response.json({ items: [], total: 0 }, { status: 404 });
       const properties = await fetchProperties({ city_id: cityId, limit: 1000, sort_by: 'source_order', include_children: true, revalidateSeconds: 300 });
       const items = listingsInLocation(properties.items, city);
-      // Let the CDN keep this for a few minutes: the full card list is large and slow to build
-      return Response.json({ items, total: items.length }, { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600' } });
+      // Data cache holds the query for 5 minutes and is purged immediately via revalidateTag('properties')
+      return Response.json({ items, total: items.length }, { headers: { 'Cache-Control': 'no-store' } });
     }
     return Response.json({ error: 'Invalid location query' }, { status: 400 });
   } catch {
