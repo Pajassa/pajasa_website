@@ -1,3 +1,4 @@
+import { BLOG_CATEGORIES, BLOG_CITIES } from '@/lib/blogTopics';
 import { unstable_cache } from 'next/cache';
 import { transformBackendProperty, getApiBaseUrl, type BackendCity, type BackendProperty } from '@/lib/api';
 import { listingsInLocation } from '@/lib/locationListings';
@@ -53,6 +54,8 @@ async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promis
 const STATIC_PAGES = [
   '/',
   '/blog/',
+  ...BLOG_CATEGORIES.map((c) => `/blog/category/${c.slug}/`),
+  ...BLOG_CITIES.map((c) => `/blog/city/${c.slug}/`),
   '/services/',
   '/corporate/',
   '/about-us/',

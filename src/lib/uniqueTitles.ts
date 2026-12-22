@@ -96,3 +96,55 @@ export function isGuestRecord(p: { title: string; slug?: string | null; source_u
   const path = (p.source_uri || p.slug || '').replace(/\/+$/, '');
   return /(?:-2)+$/.test(path) && !LISTING_WORDS.test(p.title);
 }
+
+export interface DescribedPage {
+  key: string;
+  description: string;
+  /** Same order as titles: the lowest keeps the plain description */
+  priority: number;
+  /** The page's unique title, used to tell copies apart */
+  title: string;
+}
+
+const MAX_DESCRIPTION = 160;
+
+/** "X By PAJASA" / "X | PAJASA" -> "X" */
+export const titleLabel = (title: string) =>
+  title.replace(/\s*(?:\||-|–|\bby\b)\s*PAJASA\b.*$/i, '').trim() || title.trim();
+
+/** Cuts at a word boundary so the description stays within what search results show */
+export function clampDescription(text: string, max = MAX_DESCRIPTION): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), Math.floor(max / 2))).replace(/[\s,;:.–-]+$/, '')}…`;
+}
+
+/**
+ * One meta description per page. The first page of a group keeps it; the others lead with
+ * their own (already unique) title: "Ivy Suites, NM Joshi Marg: <shared description>".
+ * Pages with no description are left out.
+ */
+export function uniqueDescriptions(pages: DescribedPage[]): Map<string, string> {
+  const out = new Map<string, string>();
+  const groups = new Map<string, DescribedPage[]>();
+  for (const p of pages) {
+    if (!p.description.trim()) continue;
+    const k = normalizeTitle(p.description);
+    groups.set(k, [...(groups.get(k) || []), p]);
+  }
+  for (const group of groups.values()) {
+    group.sort((a, b) => a.priority - b.priority);
+    group.forEach((p, i) => {
+      out.set(p.key, i === 0 ? p.description : clampDescription(`${titleLabel(p.title)}: ${p.description.trim()}`));
+    });
+  }
+  // Anything still shared (e.g. two labels that clamp the same way) gets numbered
+  const seen = new Map<string, number>();
+  for (const [key, d] of out) {
+    const k = normalizeTitle(d);
+    const n = (seen.get(k) || 0) + 1;
+    seen.set(k, n);
+    if (n > 1) out.set(key, `${clampDescription(d, MAX_DESCRIPTION - 12)} (Option ${n})`);
+  }
+  return out;
+}

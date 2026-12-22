@@ -259,8 +259,9 @@ export function transformBackendProperty(p: BackendProperty): Property {
     address: p.address || `${locality}, ${city}`,
     pricePerNight: p.price || 0,
     pricePerMonth: p.price_per_month || (p.price ? Math.round(p.price * 25) : 0),
-    rating: 4.95,
-    reviewCount: 38,
+    // No real reviews yet: never show a made-up rating
+    rating: 0,
+    reviewCount: 0,
     bedrooms: p.bedrooms || 1,
     bathrooms: p.bathrooms || 1,
     maxGuests: p.guest_no || 2,

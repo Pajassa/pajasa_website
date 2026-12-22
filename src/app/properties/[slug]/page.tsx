@@ -33,7 +33,8 @@ export default async function PropertyDetailPage({ params }: PropertyDetailPageP
   return (
     <>
       <SourceCanonical seo={prop.seo} path={ownPath} />
-      <PropertyDetail slug={slug} initial={prop.wp_id ? prop : null} />
+      {/* Rendered on the server for every listing, so crawlers see the full page, not a loader */}
+      <PropertyDetail slug={slug} initial={prop} />
     </>
   );
 }

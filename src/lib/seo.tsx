@@ -39,12 +39,17 @@ export function sourceTitle(seo: SourceSeo, ctx: SourceContext): string {
   return resolveYoast(seo.title || TITLE_TEMPLATE[ctx.kind], ctx);
 }
 
-/** `title` replaces the Yoast title (used to keep titles unique across the site) */
-export function sourceMetadata(seo: SourceSeo, ctx: SourceContext, title?: string): Metadata {
+/** The meta description Yoast would output ('' when there is none) */
+export function sourceDescription(seo: SourceSeo, ctx: SourceContext): string {
+  return seo.description ? resolveYoast(seo.description, ctx) : '';
+}
+
+/** `title`/`description` replace Yoast's (used to keep them unique across the site) */
+export function sourceMetadata(seo: SourceSeo, ctx: SourceContext, title?: string, description?: string): Metadata {
   return {
     title: { absolute: title || sourceTitle(seo, ctx) },
     // No custom description and no template: Yoast outputs none, so suppress the site default
-    description: seo.description ? resolveYoast(seo.description, ctx) : null,
+    description: description || sourceDescription(seo, ctx) || null,
     robots: !SITE_INDEXABLE ? BLOCKED_ROBOTS : {
       index: seo.is_robots_noindex !== '1',
       follow: seo.is_robots_nofollow !== '1',

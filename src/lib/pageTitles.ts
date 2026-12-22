@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import { fetchCities, fetchProperties, getApiBaseUrl, type BackendCity, type BackendProperty } from '@/lib/api';
-import { sourceMetadata, sourceTitle } from '@/lib/seo';
+import { sourceDescription, sourceMetadata, sourceTitle } from '@/lib/seo';
 import { BLOCKED_ROBOTS, SITE_INDEXABLE } from '@/lib/site';
-import { isGuestRecord, streetHint, uniqueTitles, type TitledPage } from '@/lib/uniqueTitles';
+import { isGuestRecord, streetHint, uniqueDescriptions, uniqueTitles, type DescribedPage, type TitledPage } from '@/lib/uniqueTitles';
 
 // One title per page across the whole site. Pages compute their own title as before; this
 // index only swaps in a qualified title when another page already uses the same one.
@@ -17,6 +17,9 @@ export function locationTitle(city: BackendCity): string {
     : `Service Apartments in ${city.name} | PAJASA`;
 }
 
+const locationDescription = (c: BackendCity) => (c.seo ? sourceDescription(c.seo, { kind: 'term', name: c.name }) : '');
+const listingDescription = (p: BackendProperty) => sourceDescription(p.seo || {}, { kind: 'post', name: p.title });
+
 /** Title of a listing page */
 export const listingTitle = (p: BackendProperty) => sourceTitle(p.seo || {}, { kind: 'post', name: p.title });
 
@@ -26,8 +29,12 @@ const nameSlug = (name: string) =>
 interface TitleIndex {
   /** key -> [title the page computes itself, unique title to show] */
   titles: Record<string, [base: string, final: string]>;
+  /** key -> [description the page computes itself, unique description to show] */
+  descriptions: Record<string, [base: string, final: string]>;
   /** Real area pages: [uri, parent uri, slug, name slug] */
   areas: [string, string, string, string][];
+  /** City/area id -> its page uri */
+  cityUris?: Record<number, string>;
 }
 
 async function allPages<T>(load: (page: number) => Promise<{ items: T[]; total: number }>): Promise<T[]> {
@@ -48,6 +55,7 @@ async function buildIndex(): Promise<TitleIndex> {
   ]);
   const pages: TitledPage[] = [];
   const base: Record<string, string> = {};
+  const baseDesc: Record<string, string> = {};
   const seenUris = new Set<string>();
   for (const c of cities) {
     const uri = trim(c.custom_uri);
@@ -56,12 +64,14 @@ async function buildIndex(): Promise<TitleIndex> {
     seenUris.add(uri);
     const key = `t:${uri}`;
     base[key] = locationTitle(c);
+    baseDesc[key] = locationDescription(c);
     pages.push({ key, title: base[key], priority: c.taxonomy === 'listing-area' ? 1 : 0 });
   }
   properties.forEach((p, i) => {
     if (p.status && p.status !== 'publish') return;
     const key = `p:${p.id}`;
     base[key] = listingTitle(p);
+    baseDesc[key] = listingDescription(p);
     pages.push({
       key,
       title: base[key],
@@ -73,15 +83,22 @@ async function buildIndex(): Promise<TitleIndex> {
   const unique = uniqueTitles(pages);
   const titles: TitleIndex['titles'] = {};
   for (const [key, final] of unique) titles[key] = [base[key], final];
+  const described: DescribedPage[] = pages.map((p) => ({
+    key: p.key, description: baseDesc[p.key], priority: p.priority, title: unique.get(p.key) || p.title,
+  }));
+  const descriptions: TitleIndex['descriptions'] = {};
+  for (const [key, final] of uniqueDescriptions(described)) descriptions[key] = [baseDesc[key], final];
 
   const uriById = new Map(cities.map((c) => [c.id, trim(c.custom_uri)]));
   const areas: TitleIndex['areas'] = cities
     .filter((c) => c.taxonomy === 'listing-area' && trim(c.custom_uri) && c.parent_id)
     .map((c) => [trim(c.custom_uri), uriById.get(c.parent_id!) || '', c.slug.toLowerCase(), nameSlug(c.name)]);
-  return { titles, areas };
+  const cityUris: Record<number, string> = {};
+  for (const [id, uri] of uriById) if (uri) cityUris[id] = uri;
+  return { titles, descriptions, areas, cityUris };
 }
 
-const getIndex = unstable_cache(buildIndex, ['page-title-index-v1', getApiBaseUrl()], {
+const getIndex = unstable_cache(buildIndex, ['page-title-index-v3', getApiBaseUrl()], {
   revalidate: 3600, tags: ['properties', 'cities'],
 });
 
@@ -100,9 +117,19 @@ async function uniqueTitle(key: string, own: string): Promise<string> {
   return entry && entry[0] === own ? entry[1] : own;
 }
 
+/** The unique description for a page, or its own when the index has none or is out of date */
+async function uniqueDescription(key: string, own: string): Promise<string> {
+  const entry = (await index())?.descriptions?.[key];
+  return entry && entry[0] === own ? entry[1] : own;
+}
+
+/** "Page 3 of …" so paginated pages do not repeat page 1's description */
+const pagedDescription = (d: string, page: number) => (d && page > 1 ? `Page ${page}: ${d}` : d);
+
 export async function listingMetadata(p: BackendProperty): Promise<Metadata> {
   const ctx = { kind: 'post' as const, name: p.title };
-  const meta = sourceMetadata(p.seo || {}, ctx, await uniqueTitle(`p:${p.id}`, listingTitle(p)));
+  const key = `p:${p.id}`;
+  const meta = sourceMetadata(p.seo || {}, ctx, await uniqueTitle(key, listingTitle(p)), await uniqueDescription(key, listingDescription(p)));
   if (isGuestRecord(p)) meta.robots = SITE_INDEXABLE ? { index: false, follow: true } : BLOCKED_ROBOTS;
   return meta;
 }
@@ -117,7 +144,8 @@ export async function locationMetadata(city: BackendCity, uri: string, page: num
     title = paged !== own ? paged : `${title} - Page ${page}`;
   }
   return city.seo
-    ? sourceMetadata(city.seo, { kind: 'term', name: city.name, page, totalPages }, title)
+    ? sourceMetadata(city.seo, { kind: 'term', name: city.name, page, totalPages }, title,
+      pagedDescription(await uniqueDescription(`t:${trim(uri)}`, locationDescription(city)), page))
     : { title: { absolute: title } };
 }
 
@@ -133,4 +161,10 @@ export async function realAreaUri(parts: string[]): Promise<string | null> {
   const slug = parts[2].toLowerCase();
   const under = idx.areas.filter(([uri, parentUri]) => parentUri === parent && uri !== path);
   return (under.find((a) => a[2] === slug) || under.find((a) => a[3] === slug))?.[0] || null;
+}
+
+/** Page uri of a city or area by id ("in/pune"), or null */
+export async function cityUriById(id: number | null | undefined): Promise<string | null> {
+  if (!id) return null;
+  return (await index())?.cityUris?.[id] || null;
 }

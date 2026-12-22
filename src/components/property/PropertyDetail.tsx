@@ -7,13 +7,12 @@ import { PropertyGallery } from '@/components/property/PropertyGallery';
 import { StickyBookingCard } from '@/components/property/StickyBookingCard';
 import { SearchCard } from '@/components/home/SearchCard';
 import { PropertyMap } from '@/components/property/PropertyMap';
-import { ReviewsSection } from '@/components/property/ReviewsSection';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { Property } from '@/types';
 import { cityUrl, formatCurrency } from '@/lib/utils';
 import { fetchPropertyBySlug, fetchProperties, transformBackendProperty, BackendProperty } from '@/lib/api';
 import { renderWpContent } from '@/lib/wpautop';
-import { Bath, Bed, CheckCircle2, ChevronRight, Heart, MapPin, Maximize, Share2, ShieldCheck, Sparkles, Star, Users, Wifi, AlertCircle } from 'lucide-react';
+import { Bath, Bed, CheckCircle2, ChevronRight, Heart, MapPin, Maximize, Share2, ShieldCheck, Sparkles, Users, Wifi, AlertCircle } from 'lucide-react';
 
 interface PropertyDetailProps {
   slug: string;
@@ -140,10 +139,6 @@ export function PropertyDetail({ slug, initial }: PropertyDetailProps) {
                 <Sparkles className="w-3.5 h-3.5 text-[#F59A16]" />
                 PAJASA VERIFIED RESIDENCE
               </span>
-              <span className="px-3 py-1 rounded-full bg-white border border-[#E8E8E8] text-[#3F3F3F] text-xs font-extrabold flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 fill-[#F59A16] text-[#F59A16]" />
-                {property.rating.toFixed(2)} ({property.reviewCount} Reviews)
-              </span>
               <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-extrabold">
                 100% GST Tax Invoice
               </span>
@@ -244,7 +239,6 @@ export function PropertyDetail({ slug, initial }: PropertyDetailProps) {
                 { id: 'details-table', icon: '📋', label: 'Details Specs' },
                 ...(property.amenities.length > 0 ? [{ id: 'amenities', icon: '✨', label: 'Features & Amenities' }] : []),
                 { id: 'location-map', icon: '📍', label: 'Location & Transit' },
-                ...(!property.isSource ? [{ id: 'reviews', icon: '⭐', label: `Reviews (${property.reviewCount})` }] : []),
                 { id: 'house-rules', icon: '📜', label: 'House Rules' },
               ].map((item) => (
                 <a
@@ -347,11 +341,6 @@ export function PropertyDetail({ slug, initial }: PropertyDetailProps) {
             <section id="location-map" className="scroll-mt-28">
               <PropertyMap property={property} />
             </section>
-
-            {/* Reviews Section */}
-            {!property.isSource && <section id="reviews" className="scroll-mt-28">
-              <ReviewsSection rating={property.rating} reviewCount={property.reviewCount} />
-            </section>}
 
             {/* House Rules */}
             <section id="house-rules" className="p-6 rounded-2xl bg-white border border-[#E8E8E8] space-y-3 text-xs scroll-mt-28 shadow-xs">

@@ -70,6 +70,12 @@ const nextConfig: NextConfig = {
     return [
       // Yoast SEO's address for the sitemap; the index lists one sitemap per content type
       { source: '/sitemap.xml', destination: '/sitemap_index.xml', permanent: true },
+      // The bare domain served every page a second time; send it to www (other hosts untouched)
+      // (pages end in a slash; files such as sitemap_index.xml do not)
+      ...[
+        { source: '/:path*/', destination: 'https://www.pajasaapartments.com/:path*/' },
+        { source: '/:path*', destination: 'https://www.pajasaapartments.com/:path*' },
+      ].map((r) => ({ ...r, has: [{ type: 'host' as const, value: 'pajasaapartments.com' }], permanent: true })),
       ...LEGACY_REDIRECTS,
     ];
   },

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addQualifier, isGuestRecord, isReservedTitle, streetHint, uniqueTitles } from '@/lib/uniqueTitles';
+import { addQualifier, isGuestRecord, isReservedTitle, streetHint, uniqueDescriptions, uniqueTitles } from '@/lib/uniqueTitles';
 
 describe('unique page titles', () => {
   it('keeps unique titles as they are', () => {
@@ -72,5 +72,31 @@ describe('guest records', () => {
     expect(isGuestRecord({ title: 'Koji Kudo', slug: '2-bhk-service-apartments-in-west-village-new-york-2-2-2' })).toBe(true);
     expect(isGuestRecord({ title: '3 BHK Serviced Apartments Worli', slug: '3-bhk-serviced-apartments-worli-2' })).toBe(false);
     expect(isGuestRecord({ title: 'Koji Kudo', slug: 'koji-kudo' })).toBe(false);
+  });
+});
+
+describe('unique meta descriptions', () => {
+  it('lets the first page keep a shared description and prefixes the rest with their title', () => {
+    const d = 'Service Apartments in Malad East Mumbai has huge rooms with great amenities';
+    const out = uniqueDescriptions([
+      { key: 'p:2', description: d, priority: 11, title: 'Service Apartments in Malad East Mumbai, Option 2 By PAJASA' },
+      { key: 'p:1', description: d, priority: 10, title: 'Service Apartments in Malad East Mumbai By PAJASA' },
+    ]);
+    expect(out.get('p:1')).toBe(d);
+    expect(out.get('p:2')).toBe(`Service Apartments in Malad East Mumbai, Option 2: ${d}`);
+  });
+
+  it('keeps every description unique and within 160 characters', () => {
+    const d = 'x '.repeat(120).trim();
+    const out = uniqueDescriptions(
+      Array.from({ length: 5 }, (_, i) => ({ key: String(i), description: d, priority: i, title: `Page ${i} By PAJASA` })),
+    );
+    const values = [...out.values()];
+    expect(new Set(values).size).toBe(5);
+    values.slice(1).forEach((v) => expect(v.length).toBeLessThanOrEqual(160));
+  });
+
+  it('skips empty descriptions', () => {
+    expect(uniqueDescriptions([{ key: 'a', description: '', priority: 0, title: 'A' }]).size).toBe(0);
   });
 });

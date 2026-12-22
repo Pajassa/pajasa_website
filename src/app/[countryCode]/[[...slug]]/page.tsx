@@ -6,7 +6,8 @@ import { PropertyDetail } from '@/components/property/PropertyDetail';
 import { CityContent, CityEnquiry, CityGuide, getCityStats, PER_PAGE } from '@/components/property/CityContent';
 import { fetchCityByUri, fetchProperties, fetchPropertyByUri, getImageUrl, transformBackendProperty } from '@/lib/api';
 import { JsonLd, SourceCanonical, breadcrumbLd } from '@/lib/seo';
-import { listingMetadata, locationMetadata, realAreaUri } from '@/lib/pageTitles';
+import { cityUriById, listingMetadata, locationMetadata, realAreaUri } from '@/lib/pageTitles';
+import { CountryGuide } from '@/components/city/CountryGuide';
 import { LOCATIONS_DATA } from '@/config/locationsData';
 
 // "in/mumbai/powai" -> Home > Mumbai > Powai, using known names where we have them
@@ -393,6 +394,14 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
   if (r.parts.length === 1 && !selectedType) {
     const res = await fetchProperties({ uri_prefix: r.parts[0], limit: 1000, sort_by: 'source_order', revalidateSeconds: 300 }).catch(() => null);
     if (res && res.total > 0) {
+      const country = LOCATIONS_DATA.find((c) => c.code === r.parts[0].toLowerCase());
+      // An old WordPress URL prefix (/pune/, /kawasaki/) is not a page of its own: when all its
+      // listings belong to one city, send visitors and crawlers to that city's real page
+      if (!country) {
+        const cityIds = new Set(res.items.map((p) => p.city_id).filter(Boolean));
+        const cityUri = cityIds.size === 1 ? await cityUriById([...cityIds][0]) : null;
+        if (cityUri && cityUri !== r.parts[0].toLowerCase()) permanentRedirect(`/${cityUri}/`);
+      }
       if (r.page > Math.ceil(res.total / PER_PAGE)) notFound();
       return (
         <>
@@ -402,7 +411,9 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
           slug={[]}
           initialProperties={res.items.map(transformBackendProperty)}
           page={r.page}
-        />
+        >
+          {country && r.page === 1 && <CountryGuide country={country} items={res.items} />}
+        </LocationListing>
         </>
       );
     }
