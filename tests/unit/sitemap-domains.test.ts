@@ -22,7 +22,8 @@ describe('sitemap and indexing policy', () => {
     expect(live.sitemapOrigin(new Headers({ 'x-forwarded-host': 'pajasa.pajasa.com', 'x-forwarded-proto': 'https' }))).toBe(production);
     expect(live.indexable).toBe(true);
     expect(live.headers).toEqual([]);
-    expect(live.robots).toMatchObject({ host: production, sitemap: production + '/sitemap_index.xml' });
+    expect(live.robots).toMatchObject({ sitemap: production + '/sitemap_index.xml' });
+    expect(live.robots).not.toHaveProperty('host');
     expect(live.robots.rules).toContainEqual({ userAgent: '*', allow: '/', disallow: ['/api/'] });
   });
 
