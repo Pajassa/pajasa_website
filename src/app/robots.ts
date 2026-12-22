@@ -25,6 +25,5 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
       { userAgent: AI_CRAWLERS, allow: '/', disallow: ['/api/'] },
     ],
     sitemap: `${PRODUCTION_ORIGIN}/sitemap_index.xml`,
-    host: PRODUCTION_ORIGIN,
   };
 }
