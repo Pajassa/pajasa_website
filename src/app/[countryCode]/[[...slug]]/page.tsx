@@ -165,7 +165,8 @@ function typePageMetadata({ type, place, items, basePath, page }: {
   const shown = filterByType(items, type);
   const { minPrice } = getCityStats(items, type);
   const n = shown.length;
-  const title = `${label} Service Apartments in ${place} | PAJASA${page > 1 ? ` - Page ${page}` : ''}`;
+  const { serviceWord } = locationHeadings({ city: place, type });
+  const title = `${label} ${serviceWord} Apartments in ${place} | PAJASA${page > 1 ? ` - Page ${page}` : ''}`;
   const description = n
     ? `Book fully furnished ${label} service apartments in ${place} with PAJASA: ${n} verified option${n === 1 ? '' : 's'}${minPrice ? ` from ${formatCurrency(minPrice)}/night` : ''}. Wi-Fi, housekeeping, kitchen and GST invoices for corporate stays.`
     : `Looking for ${label} service apartments in ${place}? PAJASA arranges fully furnished corporate stays with Wi-Fi, housekeeping and GST invoices. Enquire now.`;

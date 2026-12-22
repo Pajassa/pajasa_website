@@ -149,7 +149,7 @@ export async function BlogList({ page, q = '', category = '', heading }: { page:
             </div>
             <h1 className={`${serif} text-3xl sm:text-4xl lg:text-[44px] leading-[1.15] font-normal`}>
               {heading ? heading : q ? <>Articles matching “{q}”</> : category ? category : 'Travel Guides & Insights'}
-              {category && q && <span className="text-[#B89448]"> in {category}</span>}
+              {!heading && category && q && <span className="text-[#B89448]"> in {category}</span>}
             </h1>
             {page > 1 && !filtered && <p className="mt-3 text-sm text-[#526071]">Page {page} of {res.total_pages}</p>}
           </div>

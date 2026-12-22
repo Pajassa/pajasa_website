@@ -24,11 +24,12 @@ export function locationHeadings({ city, area, type }: { city: string; area?: st
   const place = hasArea ? area! : city;
   const fullPlace = hasArea ? `${area}, ${city}` : city;
   const typeLabel = type ? typeTitle(type) : '';
-  const h1 = `${typeLabel ? `${typeLabel} ` : ''}Service Apartments in ${fullPlace}`;
+  const serviceWord = fullPlace.toLowerCase() === 'trichy' && type === '1 BHK' ? 'Serviced' : 'Service';
+  const h1 = `${typeLabel ? `${typeLabel} ` : ''}${serviceWord} Apartments in ${fullPlace}`;
   const h2 = type && TYPE_H2[type]
     ? TYPE_H2[type](place)
     : hasArea
       ? `Furnished Service Apartments in ${place} for Short & Long Stays`
       : `Fully Furnished 1, 2 & 3 BHK Service Apartments in ${city}`;
-  return { h1, h2, typeLabel, fullPlace };
+  return { h1, h2, typeLabel, fullPlace, serviceWord };
 }

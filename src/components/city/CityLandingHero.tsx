@@ -14,7 +14,7 @@ export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 
   initialType?: string;
 }) {
   const location = area ? areaDisplayName(area, city) : city;
-  const { typeLabel, fullPlace } = locationHeadings({ city, area: area ? location : undefined, type: initialType });
+  const { typeLabel, fullPlace, serviceWord } = locationHeadings({ city, area: area ? location : undefined, type: initialType });
   return (
     <section className="city-landing relative overflow-hidden pt-20 bg-[#F5F1E8] text-[#29264E]">
       {/* Decorative grid behind the hero; fades out toward the edges */}
@@ -33,8 +33,8 @@ export function CityLandingHero({ city, area, citySlug, areaHref, countryCode = 
         <div className="max-w-xl space-y-3 sm:space-y-5">
           <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.1]">
             {initialType
-              ? <><span className="text-[#F59A16]">{typeLabel}</span> Service Apartments in <span className="text-[#F59A16]">{fullPlace}</span></>
-              : <>Service Apartments in <span className="text-[#F59A16]">{fullPlace}</span></>}
+              ? <><span className="text-[#F59A16]">{typeLabel}</span> {serviceWord} Apartments in <span className="text-[#F59A16]">{fullPlace}</span></>
+              : <>{serviceWord} Apartments in <span className="text-[#F59A16]">{fullPlace}</span></>}
           </h1>
           <p className="text-sm sm:text-lg text-[#3F3F3F] font-medium leading-relaxed">
             {`Fully Furnished ${initialType ? `${typeTitle(initialType)} ` : ''}Service Apartments in ${location} for Business Stays, Relocations & Extended Stays.`}

@@ -2,7 +2,7 @@
 //   /blog/category/business-travel-tips/   /blog/city/mumbai/
 // The old filter addresses (/blog/?category=Travel, /blog/?q=Mumbai) redirect here.
 
-const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+export const slugify = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export interface BlogCategory { name: string; slug: string }
 export interface BlogCity { label: string; q: string; slug: string }
@@ -37,10 +37,15 @@ export const cityByQuery = (q: string) => BLOG_CITIES.find((c) => same(c.q, q) |
 
 const withPage = (path: string, page: number) => (page > 1 ? `${path}?page=${page}` : path);
 
-/** Address of a blog listing. Categories and city topics get clean paths; free searches stay query URLs. */
+/** Address of a blog listing. Categories, cities and category+city/query filters get clean paths. */
 export function blogListHref({ page = 1, q = '', category = '' }: { page?: number; q?: string; category?: string }): string {
   const cat = category ? categoryByName(category) : undefined;
   const city = q ? cityByQuery(q) : undefined;
+  if (cat && city) return withPage(`/blog/category/${cat.slug}/${city.slug}/`, page);
+  if (cat && q) {
+    const qSlug = slugify(q);
+    if (qSlug) return withPage(`/blog/category/${cat.slug}/${qSlug}/`, page);
+  }
   if (cat && !q) return withPage(`/blog/category/${cat.slug}/`, page);
   if (city && !category) return withPage(`/blog/city/${city.slug}/`, page);
   const params = new URLSearchParams();
