@@ -1,3 +1,4 @@
+import { conciseTitle } from '@/lib/seoTitle';
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import { fetchCities, fetchProperties, getApiBaseUrl, type BackendCity, type BackendProperty } from '@/lib/api';
@@ -80,11 +81,15 @@ async function buildIndex(): Promise<TitleIndex> {
       hints: [streetHint(p.address, base[key]), p.size_sqft ? `${p.size_sqft} sq ft` : null],
     });
   });
-  const unique = uniqueTitles(pages);
+  const unique = uniqueTitles(pages.map(page => ({
+    ...page,
+    title: conciseTitle(page.title),
+  })), undefined, conciseTitle);
+  const descriptionTitles = uniqueTitles(pages);
   const titles: TitleIndex['titles'] = {};
   for (const [key, final] of unique) titles[key] = [base[key], final];
   const described: DescribedPage[] = pages.map((p) => ({
-    key: p.key, description: baseDesc[p.key], priority: p.priority, title: unique.get(p.key) || p.title,
+    key: p.key, description: baseDesc[p.key], priority: p.priority, title: descriptionTitles.get(p.key) || p.title,
   }));
   const descriptions: TitleIndex['descriptions'] = {};
   for (const [key, final] of uniqueDescriptions(described)) descriptions[key] = [baseDesc[key], final];
@@ -98,7 +103,7 @@ async function buildIndex(): Promise<TitleIndex> {
   return { titles, descriptions, areas, cityUris };
 }
 
-const getIndex = unstable_cache(buildIndex, ['page-title-index-v3', getApiBaseUrl()], {
+const getIndex = unstable_cache(buildIndex, ['page-title-index-v4', getApiBaseUrl()], {
   revalidate: 3600, tags: ['properties', 'cities'],
 });
 
@@ -114,7 +119,7 @@ async function index(): Promise<TitleIndex | null> {
 /** The unique title for a page, or its own title when the index has none or is out of date */
 async function uniqueTitle(key: string, own: string): Promise<string> {
   const entry = (await index())?.titles[key];
-  return entry && entry[0] === own ? entry[1] : own;
+  return entry && entry[0] === own ? entry[1] : conciseTitle(own);
 }
 
 /** The unique description for a page, or its own when the index has none or is out of date */
@@ -141,7 +146,7 @@ export async function locationMetadata(city: BackendCity, uri: string, page: num
     const ctx = { kind: 'term' as const, name: city.name, page, totalPages };
     // A title with %%page%% already numbers its pages; a custom one would repeat page 1's
     const paged = city.seo ? sourceTitle(city.seo, ctx) : own;
-    title = paged !== own ? paged : `${title} - Page ${page}`;
+    title = conciseTitle(paged !== own ? paged : `${title} - Page ${page}`);
   }
   return city.seo
     ? sourceMetadata(city.seo, { kind: 'term', name: city.name, page, totalPages }, title,

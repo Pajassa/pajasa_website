@@ -1,3 +1,5 @@
+import { expandedBlogTitle } from '@/lib/blogTitles';
+import { conciseTitle, SEO_TITLE_LENGTH } from '@/lib/seoTitle';
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import Link from 'next/link';
@@ -5,7 +7,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, ChevronRight, Clock, Tag, User } from 'lucide-react';
 import { fetchBlogBySlug, getBlogImageUrl, type BackendBlog } from '@/lib/api';
 import { renderWpContent } from '@/lib/wpautop';
-import { JsonLd, SourceCanonical, breadcrumbLd, sourceMetadata } from '@/lib/seo';
+import { JsonLd, SourceCanonical, breadcrumbLd, sourceMetadata, sourceTitle } from '@/lib/seo';
 import { SITE_URL, absoluteUrl } from '@/lib/site';
 
 interface BlogDetailPageProps {
@@ -21,11 +23,22 @@ const getArticle = cache(async (slug: string): Promise<BackendBlog | null> => {
   }
 });
 
+const EDITORIAL_TITLES: Readonly<Record<string, string>> = {
+  'role-of-artificial-intelligence-in-transforming-travel-industry': 'How AI Is Transforming the Travel Industry',
+  'the-role-of-influencers-in-promoting-service-apartments': 'How Influencers Promote Service Apartments',
+  'what-business-travellers-want-from-service-apartment-provider': 'What Business Travellers Want from Service Apartments',
+};
+
 // Title, description, robots and canonical come from the original WordPress (Yoast) post.
 export async function generateMetadata({ params }: BlogDetailPageProps): Promise<Metadata> {
   const article = await getArticle((await params).slug);
   if (!article) return {};
-  const meta = sourceMetadata(article.seo || {}, { kind: 'post', name: article.title });
+  const seo = article.seo || {};
+  const context = { kind: 'post' as const, name: article.title };
+  const title = sourceTitle(seo, context);
+  const shortened = conciseTitle(expandedBlogTitle(article.slug, title));
+  const meta = sourceMetadata(seo, context, title.length > SEO_TITLE_LENGTH && Object.hasOwn(EDITORIAL_TITLES, article.slug)
+    ? EDITORIAL_TITLES[article.slug] : shortened);
   return {
     ...meta,
     // Posts without their own description fall back to the excerpt, never the site default

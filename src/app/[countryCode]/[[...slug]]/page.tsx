@@ -1,3 +1,4 @@
+import { conciseTitle } from '@/lib/seoTitle';
 import type { Metadata } from 'next';
 import { Suspense, cache } from 'react';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -179,7 +180,7 @@ function typePageMetadata({ type, place, items, basePath, page }: {
   const url = absoluteUrl(locationTypePath(basePath, type, page));
   const image = shown[0] ? transformBackendProperty(shown[0]).images?.[0] : undefined;
   return {
-    title: { absolute: title },
+    title: { absolute: conciseTitle(title) },
     description,
     keywords: [`${label} service apartments in ${place}`, `${label} serviced apartments ${place}`, `furnished ${label} flat ${place}`, `corporate housing ${place}`],
     // An empty type page is kept out of search results but its links are still followed
@@ -252,7 +253,7 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
 }
 
 function plainMetadata(title: string, description: string): Metadata {
-  return { title: { absolute: title }, description, openGraph: { title, description, siteName: SITE_NAME, type: 'website', locale: 'en_IN' } };
+  return { title: { absolute: conciseTitle(title) }, description, openGraph: { title, description, siteName: SITE_NAME, type: 'website', locale: 'en_IN' } };
 }
 
 export default async function LocationPropertiesPage({ params, searchParams }: LocationPageProps) {

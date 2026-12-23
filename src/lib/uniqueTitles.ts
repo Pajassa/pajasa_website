@@ -21,7 +21,7 @@ export const normalizeTitle = (title: string) =>
   title.toLowerCase().replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 // Titles of generated type pages (/in/mumbai/powai/2-bhk/) and the home page
-const TYPE_PAGE_TITLE = /^(studio|1 rk|\d\+? bhk) service apartments in [^|]+, [^|]+ \| pajasa( - page \d+)?$/;
+const TYPE_PAGE_TITLE = /^(studio|1 rk|\d\+? bhk) serviced? (?:apartments|apts) in [^|]+, [^|]+?(?: \| pajasa)?( - page \d+)?$/;
 const HOME_TITLE = 'pajasa apartments | service apartments in india & global hubs';
 
 export const isReservedTitle = (title: string) => {
@@ -35,7 +35,11 @@ export function addQualifier(title: string, qualifier: string): string {
   return m && m[1].trim() ? `${m[1].trim()}, ${qualifier}${m[2]}` : `${title} - ${qualifier}`;
 }
 
-export function uniqueTitles(pages: TitledPage[], reserved: (title: string) => boolean = isReservedTitle): Map<string, string> {
+export function uniqueTitles(
+  pages: TitledPage[],
+  reserved: (title: string) => boolean = isReservedTitle,
+  qualify = addQualifier,
+): Map<string, string> {
   const out = new Map<string, string>();
   const groups = new Map<string, TitledPage[]>();
   for (const page of pages) {
@@ -60,14 +64,14 @@ export function uniqueTitles(pages: TitledPage[], reserved: (title: string) => b
     }
     changers.forEach((p, i) => {
       const qualifier = hintIndex >= 0 ? p.hints![hintIndex]!.trim() : `Option ${i + (keeper ? 2 : 1)}`;
-      out.set(p.key, addQualifier(p.title, qualifier));
+      out.set(p.key, qualify(p.title, qualifier));
     });
   }
   // A qualified title can still meet another page's title: number the later ones
   const seen = new Set<string>();
   for (const page of [...pages].sort((a, b) => a.priority - b.priority)) {
     let title = out.get(page.key)!;
-    for (let n = 2; seen.has(normalizeTitle(title)); n++) title = addQualifier(out.get(page.key)!, `Option ${n}`);
+    for (let n = 2; seen.has(normalizeTitle(title)); n++) title = qualify(out.get(page.key)!, `Option ${n}`);
     seen.add(normalizeTitle(title));
     out.set(page.key, title);
   }
