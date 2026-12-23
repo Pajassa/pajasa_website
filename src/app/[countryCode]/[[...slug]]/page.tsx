@@ -4,7 +4,9 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { LocationListing } from '@/components/property/LocationListing';
 import { PropertyDetail } from '@/components/property/PropertyDetail';
 import { CityContent, CityEnquiry, CityGuide, getCityStats, PER_PAGE } from '@/components/property/CityContent';
-import { fetchCityByUri, fetchProperties, fetchPropertyByUri, getImageUrl, transformBackendProperty } from '@/lib/api';
+import { fetchCityByUri, fetchPageByUri, fetchProperties, fetchPropertyByUri, getImageUrl, transformBackendProperty } from '@/lib/api';
+import { CmsPage } from '@/components/cms/CmsPage';
+import { cmsPageMetadata } from '@/lib/pageSeo';
 import { JsonLd, SourceCanonical, breadcrumbLd } from '@/lib/seo';
 import { cityUriById, listingMetadata, locationMetadata, realAreaUri } from '@/lib/pageTitles';
 import { CountryGuide } from '@/components/city/CountryGuide';
@@ -112,6 +114,10 @@ const resolvePath = cache(async (path: string) => {
     const property = await fetchPropertyByUri(uri).catch(() => null);
     if (property) return { kind: 'property' as const, property, uri };
   }
+  // Pages built in the dashboard (/our-services/residential-property-management/delhi/), by their full address
+  const fullPath = path.split('/').filter(Boolean).map((p) => decodeURIComponent(p).toLowerCase()).join('/');
+  const cmsPage = await fetchPageByUri(fullPath);
+  if (cmsPage && !cmsPage.is_system) return { kind: 'cms' as const, page: cmsPage };
   return { kind: 'legacy' as const, countryCode, slug, page, parts, type };
 });
 
@@ -211,6 +217,9 @@ function itemListLd(items: BackendProperty[], name: string) {
 
 export async function generateMetadata({ params }: LocationPageProps): Promise<Metadata> {
   const r = await resolve(params);
+  if (r.kind === 'cms') return cmsPageMetadata(r.page);
+  // Redirected to /services/ by the page below
+  if (r.kind === 'legacy' && r.parts[0] === 'our-services') return {};
   if (r.kind === 'city' && r.type) {
     const { isArea, parentName } = parentNameOf(r);
     const items = await loadCityItems(r.city);
@@ -248,6 +257,9 @@ function plainMetadata(title: string, description: string): Metadata {
 
 export default async function LocationPropertiesPage({ params, searchParams }: LocationPageProps) {
   const r = await resolve(params);
+  if (r.kind === 'cms') return <CmsPage page={r.page} />;
+  // Old /our-services/… addresses without a dashboard page still go to the services page
+  if (r.kind === 'legacy' && r.parts[0] === 'our-services') permanentRedirect('/services/');
   // Old ?type=2+BHK links move to the clean type URL (/in/mumbai/2-bhk/) for good
   const rawType = (await searchParams).type;
   const queryType = typeof rawType === 'string' && (APARTMENT_TYPES as readonly string[]).includes(rawType) ? rawType : '';

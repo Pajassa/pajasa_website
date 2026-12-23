@@ -1,15 +1,18 @@
 import type { Metadata } from 'next';
+import { withPageSeo } from '@/lib/pageSeo';
 import { ArrowUpRight, BadgeCheck, Building2, Clock, Globe, Mail, Phone } from 'lucide-react';
 import { ContactForm } from '@/components/contact/ContactForm';
 import { CopyButton } from '@/components/contact/CopyButton';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   // Original page title kept from the WordPress site
   title: { absolute: 'Contact Us | PAJASA Apartments' },
   alternates: { canonical: '/contact/' },
   description:
     'Contact PAJASA Apartments for executive stays, group bookings and corporate GST billing. Call +91 77387 77602 or email info@pajasaapartments.com.',
 };
+// Meta title/description can be changed in the dashboard (Pages → built-in pages); these are the defaults
+export const generateMetadata = (): Promise<Metadata> => withPageSeo('contact', baseMetadata);
 
 const OFFICES = [
   {

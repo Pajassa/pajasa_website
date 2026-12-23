@@ -67,6 +67,12 @@ const data = {
     { id: 3, slug: 'other', created_at: 'bad-date' },
     { id: 4, slug: 'hidden', seo: { is_robots_noindex: '1' } },
   ],
+  // Pages built in the dashboard: coded (system) pages and noindex pages stay out of the sitemap
+  'site-pages': [
+    { id: 1, path: '', title: 'Home', is_system: true, seo: {}, updated_at: '2026-01-01' },
+    { id: 9, path: 'our-services/residential-property-management/delhi', title: 'Delhi', is_system: false, seo: {}, updated_at: '2026-02-01' },
+    { id: 10, path: 'our-services/hidden', title: 'Hidden', is_system: false, seo: { is_robots_noindex: '1' } },
+  ],
 };
 
 function page(items: unknown[], total = items.length, page = 1, limit = 1000) {
@@ -117,19 +123,21 @@ describe('sitemap route handlers', () => {
     expect(paths).toEqual(expect.arrayContaining([
       '/', '/blog/a&amp;b/', '/in/', '/in/mumbai/', '/in/mumbai/2-bhk/',
       '/in/mumbai/powai/2-bhk/', '/in/mumbai/powai/flat/', '/locations.kml',
+      '/our-services/residential-property-management/delhi/',
     ]));
     expect(paths).not.toContain('/blog/hidden/');
+    expect(paths).not.toContain('/our-services/hidden/');
     expect(await xml(await kml(request()))).toContain('2 BHK &amp; &lt;View&gt;');
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(cache.ttl).toBe(3600);
-    expect(cache.tags).toEqual(expect.arrayContaining(['properties', 'cities', 'sitemaps']));
+    expect(cache.tags).toEqual(expect.arrayContaining(['properties', 'cities', 'sitemaps', 'pages']));
   });
 
   it('caches successful empty responses and lists only real categories', async () => {
     fetchMock.mockImplementation(async () => page([]));
     expect(urls(await xml(await index(request())))).toEqual(['https://' + prod + '/page-sitemap.xml']);
     expect(urls(await xml(await properties(request())))).toEqual([]);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
   });
 
   it.each(['blogs', 'cities', 'properties'])('rejects a cold %s failure, retries once and recovers immediately', async endpoint => {
@@ -186,7 +194,7 @@ describe('sitemap route handlers', () => {
   it('retries a transient error without caching an incomplete snapshot', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));
     expect(urls(await xml(await index(request())))).toHaveLength(7);
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(5);
     expect(fetchMock.mock.calls.every(([, init]) => init.cache === 'no-store')).toBe(true);
   });
 
@@ -218,6 +226,6 @@ describe('sitemap route handlers', () => {
     fetchMock.mockImplementation(async url => url.includes('/properties') ? page([{ ...listing, source_uri: 'in/new' }]) : backend(url));
     expect(await xml(await properties(request()))).toContain('/in/new/');
     expect(await xml(await kml(request()))).toContain('/in/new/');
-    expect(fetchMock).toHaveBeenCalledTimes(6);
+    expect(fetchMock).toHaveBeenCalledTimes(8);
   });
 });

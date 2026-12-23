@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { withPageSeo } from '@/lib/pageSeo';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -12,11 +13,13 @@ import {
   Torus,
 } from 'lucide-react';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'Our Services | PAJASA Apartments',
   description: 'Explore PAJASA serviced apartments, corporate housing, property management and other accommodation solutions.',
   alternates: { canonical: '/services/' },
 };
+// Meta title/description can be changed in the dashboard (Pages → built-in pages); these are the defaults
+export const generateMetadata = (): Promise<Metadata> => withPageSeo('services', baseMetadata);
 
 const cities = [
   { label: 'Mumbai', slug: 'mumbai' },

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { withPageSeo } from '@/lib/pageSeo';
 import { preload } from 'react-dom';
 import { HeroSection } from '@/components/home/HeroSection';
 import { AmenitiesStrip } from '@/components/home/AmenitiesStrip';
@@ -13,12 +14,14 @@ import { FaqSection } from '@/components/home/FaqSection';
 import { SeoArticles } from '@/components/home/SeoArticles';
 
 // Title and description carried over from the original WordPress (Yoast) home page
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: { absolute: 'Service Apartments for Corporate by PAJASA' },
   description:
     'Service Apartment By PAJASA offers a unique stay experience with attentive care and high-level safety measures.',
   alternates: { canonical: '/' },
 };
+// Meta title/description can be changed in the dashboard (Pages → built-in pages); these are the defaults
+export const generateMetadata = (): Promise<Metadata> => withPageSeo('', baseMetadata);
 
 export default function HomePage() {
   preload('/images/hero-service-apartment-mobile.webp', {

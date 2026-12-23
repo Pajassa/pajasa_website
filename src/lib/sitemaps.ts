@@ -1,6 +1,6 @@
 import { BLOG_CATEGORIES, BLOG_CITIES } from '@/lib/blogTopics';
 import { unstable_cache } from 'next/cache';
-import { transformBackendProperty, getApiBaseUrl, type BackendCity, type BackendProperty } from '@/lib/api';
+import { fetchSitePages, transformBackendProperty, getApiBaseUrl, type BackendCity, type BackendProperty } from '@/lib/api';
 import { listingsInLocation } from '@/lib/locationListings';
 import { APARTMENT_TYPES, apartmentTypeBucket, locationTypePath } from '@/lib/utils';
 import { SITE_NAME, sitemapOrigin } from '@/lib/site';
@@ -120,6 +120,11 @@ function countryEntries(properties: BackendProperty[], cities: BackendCity[]): S
 
 async function buildSnapshot() {
   const { properties, blogs, cities, atLocation } = await loadSitemapData();
+  // Pages built in the dashboard. A failure only leaves them out, so the other sitemaps still work.
+  const cmsPages = (await fetchSitePages(AbortSignal.timeout(15_000)).catch((error) => {
+    console.error(JSON.stringify({ event: 'sitemap_pages_unavailable', error: error instanceof Error ? error.name : 'UnknownError' }));
+    return [];
+  })).filter((p) => !p.is_system && p.path && !noindex(p.seo));
   // Guest booking records copied from a listing are kept out of search (see isGuestRecord)
   const published = properties.filter(p => (!p.status || p.status === 'publish') && !noindex(p.seo) && !isGuestRecord(p));
   const located = published.filter(p => p.latitude != null && p.longitude != null);
@@ -129,7 +134,10 @@ async function buildSnapshot() {
     post: blogs.filter(b => !noindex(b.seo)).map(b => ({
       path: `/blog/${b.slug}/`, lastmod: toIso(b.updated_at || b.created_at),
     })),
-    page: STATIC_PAGES.map(path => ({ path, lastmod: path === '/' || path === '/blog/' ? newest : undefined })),
+    page: [
+      ...STATIC_PAGES.map(path => ({ path, lastmod: path === '/' || path === '/blog/' ? newest : undefined })),
+      ...cmsPages.map(p => ({ path: `/${trimSlashes(p.path)}/`, lastmod: toIso(p.updated_at) })),
+    ],
     estate_property: published.map(p => ({ path: propertyPath(p), lastmod: toIso(p.updated_at) })),
     country: countryEntries(properties, cities),
     property_city: city,
@@ -157,7 +165,7 @@ async function buildSnapshot() {
 // Throw through the cache boundary. Next retains the previous snapshot on
 // failed hourly refreshes. A cold or explicitly expired key must retry instead.
 const getSnapshot = unstable_cache(buildSnapshot, ['sitemap-snapshot-v2', getApiBaseUrl()], {
-  revalidate: 3600, tags: ['properties', 'cities', 'sitemaps'],
+  revalidate: 3600, tags: ['properties', 'cities', 'sitemaps', 'pages'],
 });
 
 async function snapshotOrError() {

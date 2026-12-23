@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { withPageSeo } from '@/lib/pageSeo';
 import { permanentRedirect } from 'next/navigation';
 import { SITE_INDEXABLE } from '@/lib/site';
 import { blogListHref } from '@/lib/blogTopics';
@@ -22,7 +23,7 @@ async function readParams(searchParams: BlogListPageProps['searchParams']) {
 export async function generateMetadata({ searchParams }: BlogListPageProps): Promise<Metadata> {
   const { page, q, category } = await readParams(searchParams);
   const filtered = Boolean(q || category);
-  return {
+  const meta: Metadata = {
     title: { absolute: page > 1 && !filtered ? `Business Travel Blog By PAJASA - Page ${page}` : 'Business Travel Blog By PAJASA' },
     description: page > 1 && !filtered
       ? `Page ${page} of PAJASA's Business Travel Blog: more articles with trends, tips and insights for corporate travellers.`
@@ -30,6 +31,8 @@ export async function generateMetadata({ searchParams }: BlogListPageProps): Pro
     alternates: { canonical: page > 1 && !filtered ? `/blog/?page=${page}` : '/blog/' },
     ...(filtered && SITE_INDEXABLE ? { robots: { index: false, follow: true } } : {}),
   };
+  // Page 1's meta title/description can be changed in the dashboard (Pages → Blog)
+  return page === 1 && !filtered ? withPageSeo('blog', meta) : meta;
 }
 
 export default async function BlogListPage({ searchParams }: BlogListPageProps) {

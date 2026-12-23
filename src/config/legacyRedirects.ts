@@ -57,7 +57,8 @@ export const LEGACY_REDIRECTS: Redirect[] = [
   to('/top-10-investment-options-in-india', '/blog/top-10-investment-options-in-india/'),
 
   // Company pages
-  to('/our-services/:slug*', '/services/'),
+  // /our-services/… is not redirected here: pages built in the dashboard can live there.
+  // Addresses without such a page are sent to /services/ by src/app/[countryCode]/[[...slug]]/page.tsx
   to('/why-us', '/about-us/'),
   to('/give-us-feedback', '/contact/'),
   to('/privacy', '/terms-and-conditions/'),

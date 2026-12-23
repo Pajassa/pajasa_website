@@ -1,13 +1,16 @@
 import type { Metadata } from 'next';
+import { withPageSeo } from '@/lib/pageSeo';
 import Link from 'next/link';
 import { Building2, Headphones, KeyRound, MapPin, Phone, Receipt, ShieldCheck, Sparkles, Wifi } from 'lucide-react';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: 'About Us | PAJASA Service Apartments',
   description:
     'PAJASA Stay Solutions offers fully furnished serviced apartments with dedicated caretakers for corporate and long-stay guests across India and abroad.',
   alternates: { canonical: '/about-us/' },
 };
+// Meta title/description can be changed in the dashboard (Pages → built-in pages); these are the defaults
+export const generateMetadata = (): Promise<Metadata> => withPageSeo('about-us', baseMetadata);
 
 const offerings = [
   {

@@ -439,3 +439,62 @@ export async function fetchBlogBySlug(slug: string): Promise<BackendBlog> {
 
   return res.json();
 }
+
+// ---------------- PAGES (built in the dashboard) ----------------
+
+export interface PageSectionItem {
+  title?: string;
+  text?: string;
+  image_url?: string;
+  image_alt?: string;
+}
+
+export interface PageSection {
+  id: string;
+  type: 'hero' | 'richtext' | 'cards' | 'checklist' | 'steps' | 'image' | 'faq' | 'cta';
+  heading?: string;
+  subheading?: string;
+  text?: string;
+  html?: string;
+  button_label?: string;
+  button_url?: string;
+  image_url?: string;
+  image_alt?: string;
+  caption?: string;
+  columns?: number;
+  items?: PageSectionItem[];
+  background?: 'white' | 'cream';
+}
+
+export interface BackendPage {
+  id: number;
+  title: string;
+  /** URL path without slashes ("our-services/residential-property-management/delhi"; "" = home) */
+  path: string;
+  /** Built-in pages are coded in this website: only their SEO comes from the dashboard */
+  is_system: boolean;
+  sections: PageSection[];
+  featured_image?: string | null;
+  seo?: (SourceSeo & { keyphrase?: string }) | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** A published dashboard page by its URL path, or null (also when the backend cannot be reached) */
+export async function fetchPageByUri(path: string, revalidateSeconds = 300): Promise<BackendPage | null> {
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/api/site-pages/uri?path=${encodeURIComponent(path)}`, {
+      next: { revalidate: revalidateSeconds, tags: ['pages'] },
+    });
+    return res.ok ? res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Every published dashboard page (without sections), for sitemaps */
+export async function fetchSitePages(signal?: AbortSignal): Promise<BackendPage[]> {
+  const res = await fetch(`${getApiBaseUrl()}/api/site-pages`, { signal, cache: 'no-store' });
+  if (!res.ok) throw new BackendListError('Failed to fetch pages from backend', res.status);
+  return (await res.json()).items;
+}
