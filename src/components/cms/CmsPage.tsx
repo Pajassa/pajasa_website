@@ -174,11 +174,25 @@ function SectionBody({ s, isFirst }: { s: PageSection; isFirst: boolean }) {
   }
 }
 
-/** Breadcrumb trail: Home › (Our Services) › page */
+/** "residential-property-management" → "Residential Property Management" */
+const segmentLabel = (seg: string) =>
+  decodeURIComponent(seg).split('-').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+
+/**
+ * Breadcrumb trail. Service pages follow their URL, one crumb per segment:
+ * Home / Our Services / Residential Property Management / Mumbai. Other pages: Home / page title.
+ */
 function crumbs(page: BackendPage): [string, string][] {
   const out: [string, string][] = [['Home', '/']];
-  if (page.path.startsWith('our-services/')) out.push(['Our Services', '/services/']);
-  out.push([page.title, `/${page.path}/`]);
+  const segs = page.path.split('/').filter(Boolean);
+  if (segs[0] !== 'our-services' || segs.length < 2) {
+    out.push([page.title, `/${page.path}/`]);
+    return out;
+  }
+  out.push(['Our Services', '/services/']);
+  segs.slice(1).forEach((seg, i) => {
+    out.push([segmentLabel(seg), `/${segs.slice(0, i + 2).join('/')}/`]);
+  });
   return out;
 }
 

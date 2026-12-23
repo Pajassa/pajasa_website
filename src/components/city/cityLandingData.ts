@@ -9,7 +9,7 @@ import { cityPagerHtml } from '@/components/city/cityPager';
 import { APARTMENT_TYPES, apartmentType, apartmentTypeBucket, formatCurrency } from '@/lib/utils';
 import { locationHeadings } from '@/lib/locationHeadings';
 import { propertyArea, propertyAreas } from '@/lib/propertyAreas';
-import { areaPath, areaSlug } from '@/lib/areaLinks';
+import { areaHasPage, areaPath, areaSlug } from '@/lib/areaLinks';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -32,8 +32,9 @@ function linkAreaPills(template: string, city: string): string {
   const start = template.indexOf(marker);
   const end = template.indexOf('<!-- SECTION D:', start);
   if (start < 0 || end < 0) return template;
-  const section = template.slice(start, end).replace(/<span class="([^"]+)">([^<]+)<\/span>/g, (_, classes: string, name: string) =>
-    `<a href="${esc(areaPath(city.toLowerCase(), name))}" class="${classes} hover:border-[#F59A16] hover:text-[#F59A16] transition-colors">${name}</a>`);
+  const section = template.slice(start, end).replace(/<span class="([^"]+)">([^<]+)<\/span>/g, (pill, classes: string, name: string) =>
+    !areaHasPage(city, name) ? pill
+      : `<a href="${esc(areaPath(city.toLowerCase(), name))}" class="${classes} hover:border-[#F59A16] hover:text-[#F59A16] transition-colors">${name}</a>`);
   return template.slice(0, start) + section + template.slice(end);
 }
 

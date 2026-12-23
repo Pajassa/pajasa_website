@@ -113,7 +113,7 @@ export function PropertyDetail({ slug, initial }: PropertyDetailProps) {
           <Link href="/" className="hover:text-[#F59A16] transition-colors">Home</Link>
           {property.city && <ChevronRight className="w-3.5 h-3.5 text-slate-500" />}
           {property.city && (property.isSource ? (
-            <Link href={(property.href || '').split('/').slice(0, 3).join('/') + '/'} className="hover:text-[#F59A16] transition-colors">
+            <Link href={property.cityHref || (property.href || '').split('/').slice(0, 3).join('/') + '/'} className="hover:text-[#F59A16] transition-colors">
               {property.city}
             </Link>
           ) : (

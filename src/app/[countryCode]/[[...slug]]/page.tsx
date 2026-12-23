@@ -12,6 +12,7 @@ import { JsonLd, SourceCanonical, breadcrumbLd } from '@/lib/seo';
 import { cityUriById, listingMetadata, locationMetadata, realAreaUri } from '@/lib/pageTitles';
 import { CountryGuide } from '@/components/city/CountryGuide';
 import { LOCATIONS_DATA } from '@/config/locationsData';
+import { TYPE_PAGE_TITLES } from '@/config/typePageTitles';
 
 // "in/mumbai/powai" -> Home > Mumbai > Powai, using known names where we have them
 function locationCrumbs(uri: string, names: (string | null | undefined)[]): [string, string][] {
@@ -173,7 +174,8 @@ function typePageMetadata({ type, place, items, basePath, page }: {
   const { minPrice } = getCityStats(items, type);
   const n = shown.length;
   const { serviceWord } = locationHeadings({ city: place, type });
-  const title = `${label} ${serviceWord} Apartments in ${place} | PAJASA${page > 1 ? ` - Page ${page}` : ''}`;
+  const custom = page === 1 ? TYPE_PAGE_TITLES[locationTypePath(basePath, type).replace(/^\/+|\/+$/g, '')] : undefined;
+  const title = custom || `${label} ${serviceWord} Apartments in ${place} | PAJASA${page > 1 ? ` - Page ${page}` : ''}`;
   const description = n
     ? `Book fully furnished ${label} service apartments in ${place} with PAJASA: ${n} verified option${n === 1 ? '' : 's'}${minPrice ? ` from ${formatCurrency(minPrice)}/night` : ''}. Wi-Fi, housekeeping, kitchen and GST invoices for corporate stays.`
     : `Looking for ${label} service apartments in ${place}? PAJASA arranges fully furnished corporate stays with Wi-Fi, housekeeping and GST invoices. Enquire now.`;
@@ -224,7 +226,9 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
   if (r.kind === 'city' && r.type) {
     const { isArea, parentName } = parentNameOf(r);
     const items = await loadCityItems(r.city);
-    const place = isArea && parentName ? `${r.city.name}, ${parentName}` : r.city.name;
+    // Area names often carry their city already ("MG Road, Bengaluru"): don't repeat it
+    const hasCity = parentName && r.city.name.toLowerCase().includes(parentName.toLowerCase());
+    const place = isArea && parentName && !hasCity ? `${r.city.name}, ${parentName}` : r.city.name;
     return typePageMetadata({ type: r.type, place, items, basePath: `/${r.uri}/`, page: r.page });
   }
   if (r.kind === 'city') return locationMetadata(r.city, r.uri, r.page, Math.ceil(r.city.count / PER_PAGE));
@@ -270,11 +274,19 @@ export default async function LocationPropertiesPage({ params, searchParams }: L
   }
 
   if (r.kind === 'property') {
+    // Some imported listings live under an address that is not their city's page
+    // (sg/singapore/bugis/…, whose city is /sg/): breadcrumbs link the real city page.
+    const cityUri = r.property.city_uri || await cityUriById(r.property.city_ids?.[0]);
+    const property = cityUri ? { ...r.property, city_uri: cityUri } : r.property;
+    // The URL-based trail is right only when the listing's address starts with its city page ("in/mumbai/…")
+    const crumbs: [string, string][] = !cityUri || r.uri.split('/').slice(0, 2).join('/') === cityUri
+      ? locationCrumbs(r.uri, [property.city_name, property.neighborhood, property.title])
+      : [['Home', '/'], [property.city_name || cityUri, `/${cityUri}/`], [property.title, `/${r.uri}/`]];
     return (
       <>
-        <SourceCanonical seo={r.property.seo} path={`/${r.uri}/`} />
-        <JsonLd data={breadcrumbLd(locationCrumbs(r.uri, [r.property.city_name, r.property.neighborhood, r.property.title]))} />
-        <PropertyDetail slug={r.property.slug || String(r.property.id)} initial={r.property} />
+        <SourceCanonical seo={property.seo} path={`/${r.uri}/`} />
+        <JsonLd data={breadcrumbLd(crumbs)} />
+        <PropertyDetail slug={property.slug || String(property.id)} initial={property} />
       </>
     );
   }

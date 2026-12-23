@@ -50,7 +50,7 @@ const ORGANIZATION_LD = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'PAJASA Apartments | Service Apartments in India & Global Hubs',
+  title: 'PAJASA | Service Apartments in India & Global Hubs',
   description: 'PAJASA Stay Solutions offers luxury serviced apartments for corporate housing across Mumbai, Pune, Delhi, Gurgaon, Bangalore, Hyderabad, Chennai, London, Singapore, Dubai, and New York.',
   keywords: 'serviced apartments, PAJASA apartments, corporate housing, executive stay, service apartment in Mumbai, service apartment in Pune, service apartment in Bangalore, service apartment in Delhi',
   robots: SITE_INDEXABLE

@@ -50,7 +50,7 @@ export const LOCATIONS_DATA: CountryLocation[] = [
           { name: 'Santacruz', slug: '/in/mumbai/santacruz/' },
           { name: 'Goregaon', slug: '/in/mumbai/goregaon/' },
           { name: 'Lower Parel', slug: '/in/mumbai/lower-parel/' },
-          { name: 'Navi Mumbai', slug: '/in/mumbai/navi-mumbai/' },
+          { name: 'Navi Mumbai', slug: '/in/navi-mumbai/' },
           { name: 'Chembur', slug: '/in/mumbai/chembur/' },
         ],
       },

@@ -27,9 +27,25 @@ const AREA_ALIASES: Record<string, Record<string, string>> = {
   },
 };
 
+// Areas that are cities of their own on this site (/in/thane/, not /in/mumbai/thane/)
+const OWN_CITY_AREAS: Record<string, Record<string, string>> = {
+  mumbai: { thane: '/in/thane/', 'navi-mumbai': '/in/navi-mumbai/' },
+};
+
+// Areas named in a city's page text that have no page of their own: shown without a link
+const AREAS_WITHOUT_PAGE: Record<string, string[]> = {
+  pune: ['boat-club-road', 'senapati-bapat-road'],
+};
+
+export function areaHasPage(citySlug: string, area: string): boolean {
+  return !AREAS_WITHOUT_PAGE[areaSlug(citySlug)]?.includes(areaSlug(area));
+}
+
 export function areaPath(citySlug: string, area: string): string {
   const city = areaSlug(citySlug);
   const name = areaSlug(area);
+  const ownCity = OWN_CITY_AREAS[city]?.[name];
+  if (ownCity) return ownCity;
   const target = AREA_ALIASES[city]?.[name] || name;
   const known = LOCATIONS_DATA.flatMap((country) => country.cities)
     .find((item) => item.slug === `/in/${city}/`)

@@ -67,6 +67,8 @@ export interface BackendProperty {
   city_id?: number | null;
   area_ids?: number[];
   city_ids?: number[];
+  /** URI of the property's city page ("sg", "us/new-york"); can differ from the start of source_uri */
+  city_uri?: string | null;
   neighborhood?: string | null;
   address?: string | null;
   state?: string | null;
@@ -219,6 +221,7 @@ export function transformBackendProperty(p: BackendProperty): Property {
       id: String(p.id),
       slug: p.slug || String(p.id),
       href: p.source_uri ? `/${p.source_uri}/` : `/properties/${p.slug || p.id}`,
+      cityHref: p.city_uri ? `/${p.city_uri}/` : undefined,
       title: p.title,
       tagline: p.excerpt || '',
       city,

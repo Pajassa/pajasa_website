@@ -2,6 +2,7 @@ export interface Property {
   id: string;
   slug: string;
   href?: string; // original site URL for migrated listings
+  cityHref?: string; // the city page, for breadcrumbs
   title: string;
   tagline: string;
   city: string;
