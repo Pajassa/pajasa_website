@@ -43,7 +43,18 @@ const WP_SYSTEM_PAGES = [
   'pajasa-video-editing-workshop-for-hpmf', 'video-editing-workshop-by-pajasa',
 ];
 
+// Apartment-type URL segments that are not a type page -> the type page they mean.
+// "1 BK" / "2 BK" were WordPress listing categories (their listings are titled 1/2 BHK);
+// "1bhk" is the same address without the dash. Works for city and area pages:
+// /in/mumbai/1-bk/ -> /in/mumbai/1-bhk/, /in/mumbai/powai/2bhk/ -> /in/mumbai/powai/2-bhk/
+const TYPE_ALIASES: [alias: string, typeSlug: string][] = [
+  ['1-bk', '1-bhk'], ['2-bk', '2-bhk'],
+  ['1bhk', '1-bhk'], ['2bhk', '2-bhk'], ['3bhk', '3-bhk'], ['4bhk', '4-bhk'], ['1rk', '1-rk'],
+];
+
 export const LEGACY_REDIRECTS: Redirect[] = [
+  ...TYPE_ALIASES.map(([alias, slug]) => to(`/:place+/${alias}`, `/:place+/${slug}/`)),
+
   // The /properties directory page was removed
   to('/properties', '/'),
 
