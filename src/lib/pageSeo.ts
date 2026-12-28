@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { fetchPageByUri, getImageUrl, type BackendPage } from '@/lib/api';
-import { BLOCKED_ROBOTS, SITE_INDEXABLE, SITE_NAME, absoluteUrl } from '@/lib/site';
+import { BLOCKED_ROBOTS, SITE_INDEXABLE, absoluteUrl } from '@/lib/site';
+import { withSocial } from '@/lib/social';
 
 // Meta titles and descriptions edited in the dashboard (wp-dashboard → Pages / SEO Meta).
 
@@ -8,26 +9,23 @@ const pathOf = (path: string) => (path ? `/${path}/` : '/');
 const stripHtml = (html = '') => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 
 /**
- * Metadata of a page coded in this website, with the meta title / description set in the
- * dashboard (if any) in place of the coded ones. Anything not set keeps `base`.
+ * Metadata of a page coded in this website, with the meta title / description and social
+ * sharing values set in the dashboard (if any) in place of the coded ones. Anything not set
+ * keeps `base`; social tags are always completed (see src/lib/social.ts).
  */
 export async function withPageSeo(path: string, base: Metadata): Promise<Metadata> {
-  const page = await fetchPageByUri(path, 3600);
+  const page = await fetchPageByUri(path, 3600).catch(() => null);
   const seo = page?.seo;
-  if (!seo?.title && !seo?.description && !page?.featured_image) return base;
   const title = seo?.title?.trim();
   const description = seo?.description?.trim();
-  return {
+  const meta: Metadata = {
     ...base,
     ...(title ? { title: { absolute: title } } : {}),
     ...(description ? { description } : {}),
-    openGraph: {
-      ...base.openGraph,
-      ...(title ? { title } : {}),
-      ...(description ? { description } : {}),
-      ...(page?.featured_image ? { images: [getImageUrl(page.featured_image)] } : {}),
-    },
+    // Social title/description follow the dashboard's meta values unless set separately
+    openGraph: { ...base.openGraph, ...(title ? { title } : {}), ...(description ? { description } : {}) },
   };
+  return withSocial(meta, { seo, images: [page ? pageImage(page) : null], path: pathOf(path) });
 }
 
 /** Text Google would see first on a dashboard page: used when no meta description is set */
@@ -51,8 +49,7 @@ export function cmsPageMetadata(page: BackendPage): Metadata {
   const title = seo.title?.trim() || `${page.title} | PAJASA`;
   const description = seo.description?.trim() || firstText(page) || null;
   const url = absoluteUrl(pathOf(page.path));
-  const image = pageImage(page);
-  return {
+  return withSocial({
     title: { absolute: title },
     description,
     alternates: { canonical: seo.canonical || pathOf(page.path) },
@@ -63,11 +60,6 @@ export function cmsPageMetadata(page: BackendPage): Metadata {
       'max-snippet': -1,
       'max-video-preview': -1,
     },
-    openGraph: {
-      title, url, type: 'website', siteName: SITE_NAME, locale: 'en_IN',
-      ...(description ? { description } : {}),
-      ...(image ? { images: [image] } : {}),
-    },
-    twitter: { card: 'summary_large_image', title, ...(description ? { description } : {}) },
-  };
+    openGraph: { url },
+  }, { seo, images: [pageImage(page)] });
 }

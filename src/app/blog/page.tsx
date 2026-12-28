@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { withSocial } from '@/lib/social';
 import { withPageSeo } from '@/lib/pageSeo';
 import { permanentRedirect } from 'next/navigation';
 import { SITE_INDEXABLE } from '@/lib/site';
@@ -32,7 +33,7 @@ export async function generateMetadata({ searchParams }: BlogListPageProps): Pro
     ...(filtered && SITE_INDEXABLE ? { robots: { index: false, follow: true } } : {}),
   };
   // Page 1's meta title/description can be changed in the dashboard (Pages → Blog)
-  return page === 1 && !filtered ? withPageSeo('blog', meta) : meta;
+  return page === 1 && !filtered ? withPageSeo('blog', meta) : withSocial(meta, { path: '/blog/' });
 }
 
 export default async function BlogListPage({ searchParams }: BlogListPageProps) {

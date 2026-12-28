@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SourceSeo } from '@/lib/api';
 import { BLOCKED_ROBOTS, SITE_INDEXABLE, absoluteUrl, canonicalUrl } from '@/lib/site';
+import { withSocial, type SocialInput } from '@/lib/social';
 
 // Metadata from the original site's Yoast values. Absent values are omitted, never generated.
 // The canonical is rendered by <SourceCanonical> because metadata URLs are rewritten by
@@ -44,9 +45,13 @@ export function sourceDescription(seo: SourceSeo, ctx: SourceContext): string {
   return seo.description ? resolveYoast(seo.description, ctx) : '';
 }
 
-/** `title`/`description` replace Yoast's (used to keep them unique across the site) */
-export function sourceMetadata(seo: SourceSeo, ctx: SourceContext, title?: string, description?: string): Metadata {
-  return {
+/**
+ * `title`/`description` replace Yoast's (used to keep them unique across the site).
+ * `social` gives the page's own pictures for the share image (see src/lib/social.ts).
+ */
+export function sourceMetadata(seo: SourceSeo, ctx: SourceContext, title?: string, description?: string,
+  social: Omit<SocialInput, 'seo'> = {}): Metadata {
+  const meta: Metadata = {
     title: { absolute: title || sourceTitle(seo, ctx) },
     // No custom description and no template: Yoast outputs none, so suppress the site default
     description: description || sourceDescription(seo, ctx) || null,
@@ -58,13 +63,16 @@ export function sourceMetadata(seo: SourceSeo, ctx: SourceContext, title?: strin
       'max-snippet': -1,
       'max-video-preview': -1,
     },
-    openGraph: {
-      ...(seo.open_graph_title ? { title: resolveYoast(seo.open_graph_title, ctx) } : {}),
-      ...(seo.open_graph_description ? { description: seo.open_graph_description } : {}),
-      ...(seo.open_graph_image ? { images: [seo.open_graph_image] } : {}),
-      ...(seo.source_url ? { url: canonicalUrl(seo.source_url) } : {}),
-    },
+    openGraph: seo.source_url ? { url: canonicalUrl(seo.source_url) } : {},
   };
+  return withSocial(meta, {
+    ...social,
+    seo: {
+      open_graph_title: seo.open_graph_title ? resolveYoast(seo.open_graph_title, ctx) : null,
+      open_graph_description: seo.open_graph_description,
+      open_graph_image: seo.open_graph_image,
+    },
+  });
 }
 
 /**

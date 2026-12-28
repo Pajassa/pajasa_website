@@ -41,6 +41,7 @@ import { APARTMENT_TYPES, apartmentTypeBucket, formatCurrency, locationTypePath,
 import { BLOCKED_ROBOTS, SITE_INDEXABLE, SITE_NAME, absoluteUrl } from '@/lib/site';
 import { TypeLinks } from '@/components/city/TypeLinks';
 import { locationHeadings } from '@/lib/locationHeadings';
+import { withSocial } from '@/lib/social';
 
 // City pages that show a hand-designed landing instead of the database listing.
 // The old listing (LocationListing + the city's database content) is untouched:
@@ -181,7 +182,7 @@ function typePageMetadata({ type, place, items, basePath, page }: {
     : `Looking for ${label} service apartments in ${place}? PAJASA arranges fully furnished corporate stays with Wi-Fi, housekeeping and GST invoices. Enquire now.`;
   const url = absoluteUrl(locationTypePath(basePath, type, page));
   const image = shown[0] ? transformBackendProperty(shown[0]).images?.[0] : undefined;
-  return {
+  return withSocial({
     title: { absolute: conciseTitle(title) },
     description,
     keywords: [`${label} service apartments in ${place}`, `${label} serviced apartments ${place}`, `furnished ${label} flat ${place}`, `corporate housing ${place}`],
@@ -201,7 +202,7 @@ function typePageMetadata({ type, place, items, basePath, page }: {
       ...(image ? { images: [{ url: getImageUrl(image), alt: `${label} service apartment in ${place}` }] } : {}),
     },
     twitter: { card: 'summary_large_image', title, description },
-  };
+  });
 }
 
 /** schema.org ItemList of the listings shown on a type page */
@@ -257,7 +258,7 @@ export async function generateMetadata({ params }: LocationPageProps): Promise<M
 }
 
 function plainMetadata(title: string, description: string): Metadata {
-  return { title: { absolute: conciseTitle(title) }, description, openGraph: { title, description, siteName: SITE_NAME, type: 'website', locale: 'en_IN' } };
+  return withSocial({ title: { absolute: conciseTitle(title) }, description, openGraph: { title, description } });
 }
 
 export default async function LocationPropertiesPage({ params, searchParams }: LocationPageProps) {

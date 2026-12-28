@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { withSocial } from '@/lib/social';
 import { notFound } from 'next/navigation';
 import { SITE_INDEXABLE } from '@/lib/site';
 import { categoryBySlug, cityBySlug } from '@/lib/blogTopics';
@@ -32,12 +33,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!topic) return {};
   const page = Math.max(1, Number((await searchParams).page) || 1);
   const suffix = page > 1 ? ` - Page ${page}` : '';
-  return {
+  return withSocial({
     title: { absolute: `${topic.cat.name} in ${topic.label} | Business Travel Blog By PAJASA${suffix}` },
     description: `${page > 1 ? `Page ${page}: ` : ''}${topic.cat.name} articles for ${topic.label} from PAJASA's Business Travel Blog: guides, tips and insights for corporate travellers.`,
     alternates: { canonical: page > 1 ? `${topic.path}?page=${page}` : topic.path },
     ...(!topic.city && SITE_INDEXABLE ? { robots: { index: false, follow: true } } : {}),
-  };
+  }, { path: topic.path });
 }
 
 export default async function BlogCategoryCityPage({ params, searchParams }: Props) {

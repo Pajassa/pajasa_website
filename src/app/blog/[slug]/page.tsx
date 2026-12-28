@@ -7,7 +7,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft, Calendar, ChevronRight, Clock, Tag, User } from 'lucide-react';
 import { fetchBlogBySlug, getBlogImageUrl, type BackendBlog } from '@/lib/api';
 import { renderWpContent } from '@/lib/wpautop';
-import { JsonLd, SourceCanonical, breadcrumbLd, sourceMetadata, sourceTitle } from '@/lib/seo';
+import { JsonLd, SourceCanonical, breadcrumbLd, sourceDescription, sourceMetadata, sourceTitle } from '@/lib/seo';
 import { SITE_URL, absoluteUrl } from '@/lib/site';
 
 interface BlogDetailPageProps {
@@ -37,19 +37,19 @@ export async function generateMetadata({ params }: BlogDetailPageProps): Promise
   const context = { kind: 'post' as const, name: article.title };
   const title = sourceTitle(seo, context);
   const shortened = conciseTitle(expandedBlogTitle(article.slug, title));
+  const image = article.featured_image ? getBlogImageUrl(article.featured_image) : null;
+  // Posts without their own description fall back to the excerpt, never the site default
+  const description = sourceDescription(seo, context) || article.excerpt || undefined;
   const meta = sourceMetadata(seo, context, title.length > SEO_TITLE_LENGTH && Object.hasOwn(EDITORIAL_TITLES, article.slug)
-    ? EDITORIAL_TITLES[article.slug] : shortened);
+    ? EDITORIAL_TITLES[article.slug] : shortened, description, { images: [image], path: `/blog/${article.slug}/` });
   return {
     ...meta,
-    // Posts without their own description fall back to the excerpt, never the site default
-    description: meta.description ?? (article.excerpt || null),
     openGraph: {
       ...meta.openGraph,
       type: 'article',
       publishedTime: article.created_at,
       ...(article.updated_at ? { modifiedTime: article.updated_at } : {}),
-      ...(article.featured_image ? { images: [getBlogImageUrl(article.featured_image)] } : {}),
-    },
+    } as Metadata['openGraph'],
   };
 }
 

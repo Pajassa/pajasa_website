@@ -1,9 +1,10 @@
 import { conciseTitle } from '@/lib/seoTitle';
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
-import { fetchCities, fetchProperties, getApiBaseUrl, type BackendCity, type BackendProperty } from '@/lib/api';
+import { fetchCities, fetchProperties, getApiBaseUrl, getImageUrl, type BackendCity, type BackendProperty } from '@/lib/api';
 import { sourceDescription, sourceMetadata, sourceTitle } from '@/lib/seo';
 import { BLOCKED_ROBOTS, SITE_INDEXABLE } from '@/lib/site';
+import { withSocial } from '@/lib/social';
 import { isGuestRecord, streetHint, uniqueDescriptions, uniqueTitles, type DescribedPage, type TitledPage } from '@/lib/uniqueTitles';
 
 // One title per page across the whole site. Pages compute their own title as before; this
@@ -134,7 +135,9 @@ const pagedDescription = (d: string, page: number) => (d && page > 1 ? `Page ${p
 export async function listingMetadata(p: BackendProperty): Promise<Metadata> {
   const ctx = { kind: 'post' as const, name: p.title };
   const key = `p:${p.id}`;
-  const meta = sourceMetadata(p.seo || {}, ctx, await uniqueTitle(key, listingTitle(p)), await uniqueDescription(key, listingDescription(p)));
+  const meta = sourceMetadata(p.seo || {}, ctx, await uniqueTitle(key, listingTitle(p)), await uniqueDescription(key, listingDescription(p)),
+    { images: [p.featured_image, ...(p.gallery_images || [])].map((img) => (img ? getImageUrl(img) : null)), imageAlt: p.title,
+      path: `/${(p.source_uri || '').replace(/^\/+|\/+$/g, '') || `properties/${p.slug}`}/` });
   if (isGuestRecord(p)) meta.robots = SITE_INDEXABLE ? { index: false, follow: true } : BLOCKED_ROBOTS;
   return meta;
 }
@@ -148,10 +151,11 @@ export async function locationMetadata(city: BackendCity, uri: string, page: num
     const paged = city.seo ? sourceTitle(city.seo, ctx) : own;
     title = conciseTitle(paged !== own ? paged : `${title} - Page ${page}`);
   }
+  const social = { images: [city.featured_image ? getImageUrl(city.featured_image) : null], imageAlt: `Service apartments in ${city.name}`, path: `/${trim(uri)}/` };
   return city.seo
     ? sourceMetadata(city.seo, { kind: 'term', name: city.name, page, totalPages }, title,
-      pagedDescription(await uniqueDescription(`t:${trim(uri)}`, locationDescription(city)), page))
-    : { title: { absolute: title } };
+      pagedDescription(await uniqueDescription(`t:${trim(uri)}`, locationDescription(city)), page), social)
+    : withSocial({ title: { absolute: title } }, social);
 }
 
 /**

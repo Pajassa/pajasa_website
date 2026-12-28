@@ -7,6 +7,7 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { JsonLd } from '@/lib/seo';
 import { BLOCKED_ROBOTS, SITE_INDEXABLE, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
+import { DEFAULT_SHARE_IMAGE, SITE_DESCRIPTION, X_HANDLE } from '@/lib/social';
 
 // Business identity for search engines and AI answers (schema.org Organization + WebSite)
 const ORGANIZATION_LD = {
@@ -51,12 +52,14 @@ const ORGANIZATION_LD = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: 'PAJASA | Service Apartments in India & Global Hubs',
-  description: 'PAJASA Stay Solutions offers luxury serviced apartments for corporate housing across Mumbai, Pune, Delhi, Gurgaon, Bangalore, Hyderabad, Chennai, London, Singapore, Dubai, and New York.',
+  description: SITE_DESCRIPTION,
   keywords: 'serviced apartments, PAJASA apartments, corporate housing, executive stay, service apartment in Mumbai, service apartment in Pune, service apartment in Bangalore, service apartment in Delhi',
   robots: SITE_INDEXABLE
     ? { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1, 'max-video-preview': -1 }
     : BLOCKED_ROBOTS,
-  openGraph: { siteName: SITE_NAME, locale: 'en_IN', type: 'website' },
+  // Defaults for any page that sets no social tags of its own (most go through withSocial)
+  openGraph: { siteName: SITE_NAME, locale: 'en_IN', type: 'website', images: [DEFAULT_SHARE_IMAGE] },
+  twitter: { card: 'summary_large_image', site: X_HANDLE, creator: X_HANDLE, images: [DEFAULT_SHARE_IMAGE] },
   icons: {
     icon: '/icon-32.png',
     shortcut: '/icon-32.png',
