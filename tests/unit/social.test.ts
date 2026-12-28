@@ -1,11 +1,12 @@
+import type { Metadata } from 'next';
 import { describe, expect, it } from 'vitest';
 import { SITE_DESCRIPTION, pickShareImage, withSocial } from '@/lib/social';
 import { sourceMetadata } from '@/lib/seo';
 
 const CDN = 'https://dcdza1qr0mu11.cloudfront.net/uploads/a.webp';
 const LEGACY = 'https://www.pajasaapartments.com/wp-content/uploads/2019/09/old.jpeg';
-const og = (m: ReturnType<typeof withSocial>) => m.openGraph as Record<string, any>;
-const tw = (m: ReturnType<typeof withSocial>) => m.twitter as Record<string, any>;
+const og = (m: Metadata) => m.openGraph as Record<string, unknown>;
+const tw = (m: Metadata) => m.twitter as Record<string, unknown>;
 
 describe('share image fallback', () => {
   it('prefers the social image set for the page', () => {
@@ -42,7 +43,7 @@ describe('withSocial', () => {
     expect(og(withSocial({ title: 'X', description: null })).description).toBe(SITE_DESCRIPTION);
   });
   it('keeps values the page set itself', () => {
-    const m = withSocial({ title: 'T', openGraph: { type: 'article', url: 'https://example.com/a/' } as any });
+    const m = withSocial({ title: 'T', openGraph: { type: 'article', url: 'https://example.com/a/' } as Metadata['openGraph'] });
     expect(og(m)).toMatchObject({ type: 'article', url: 'https://example.com/a/' });
   });
 });
