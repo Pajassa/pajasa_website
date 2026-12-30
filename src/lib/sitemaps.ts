@@ -66,6 +66,7 @@ const STATIC_PAGES = [
   '/terms-and-conditions/',
   '/privacy-policy/',
   '/cancellation-policy/',
+  '/case-studies/',
   '/terms-of-use/',
 ];
 

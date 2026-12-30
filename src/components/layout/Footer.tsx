@@ -150,6 +150,7 @@ const COMPANY: Item[] = [
   { label: 'Blogs', href: '/blog' },
   { label: 'All Properties', href: '/properties' },
   { label: 'Enterprise Booking Desk', href: '/corporate' },
+  { label: 'Case Studies', href: '/case-studies/' },
   { label: 'Team PAJASA', href: '/about-us' }, // no team page yet
   { label: 'Contact Us', href: '/contact' },
 ];
