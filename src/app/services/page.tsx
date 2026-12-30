@@ -51,7 +51,7 @@ const primaryServices = [
 
 // href: tiles with their own page link to it; the rest are plain tiles
 const otherServices: { title: string; icon: typeof KeyRound; href?: string }[] = [
-  { title: 'Airbnb Management', icon: KeyRound },
+  { title: 'Airbnb Management', icon: KeyRound, href: '/services/airbnb-management/' },
   { title: 'Guest house Management', icon: ClipboardPenLine, href: '/services/guest-house-management/' },
   { title: 'Fractional Investment', icon: PieChart, href: '/services/fractional-investment/' },
   { title: 'Japanese Expat Stays', icon: Torus },

@@ -90,10 +90,7 @@ export const LEGACY_REDIRECTS: Redirect[] = [
   to('/in/mumbai/short-term-apartments-in-mumbai', '/in/mumbai/'),
   to('/in/mumbai/service-apartments-in-mumbai-near-airport', '/in/mumbai/andheri-east/'),
   to('/in/mumbai/rental-service-apartments-in-worli', '/in/mumbai/worli/'),
-  to('/in/mumbai/lower-parel/peninsula-business-park', '/in/mumbai/lower-parel/'),
-  to('/in/mumbai/powai/raheja-vistas', '/in/mumbai/powai/'),
   to('/in/mumbai/powai/supreme-business-park', '/in/mumbai/powai/'),
-  to('/in/navi-mumbai/millennium-business-park', '/in/navi-mumbai/'),
   to('/in/new-delhi/dwarka/iicc', '/in/new-delhi/dwarka/'),
 
   // Listings that were removed -> their area page

@@ -26,13 +26,15 @@ type CaseStudy = {
   title: string;
   stats: { value: string; label: string }[];
   intro: string;
+  /** Full case study page */
+  href: string;
 };
 
 // Add new case studies here; they are numbered in order.
 const CASE_STUDIES: CaseStudy[] = [
   {
     number: '01',
-    industry: 'Hospitality',
+    industry: 'Corporate Housing',
     title: 'Corporate Accommodation Near Mumbai Airport: Saving ₹15 Lakh Annually Through Smart Inventory Planning',
     stats: [
       { value: '₹15L', label: 'Approximate annual savings' },
@@ -40,6 +42,7 @@ const CASE_STUDIES: CaseStudy[] = [
     ],
     intro:
       'An aircraft maintenance company operating near Mumbai Airport needed a reliable corporate accommodation solution for its technical staff. Because the team had to respond quickly to emergency maintenance situations, proximity to the airport was a critical requirement so personnel could arrive at short notice whenever needed. While the company typically accommodated 3–4 employees on a regular basis, occupancy could occasionally drop to just a single guest.',
+    href: '/case-studies/corporate-accommodation-near-mumbai-airport/',
   },
 ];
 
@@ -94,6 +97,9 @@ export default function CaseStudiesPage() {
               <div className="lg:col-span-7 bg-white p-7 sm:p-10">
                 <h3 className={eyebrow}>Introduction</h3>
                 <p className={`${body} mt-3`}>{cs.intro}</p>
+                <Link href={cs.href} className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#F59A16] hover:bg-[#E08905] px-6 py-2.5 text-sm font-bold text-[#1E3A4C] transition-colors">
+                  Read complete case study <span aria-hidden="true">→</span>
+                </Link>
               </div>
             </article>
           ))}

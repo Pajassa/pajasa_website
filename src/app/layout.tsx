@@ -9,6 +9,9 @@ import { JsonLd } from '@/lib/seo';
 import { BLOCKED_ROBOTS, SITE_INDEXABLE, SITE_NAME, SITE_URL, absoluteUrl } from '@/lib/site';
 import { DEFAULT_SHARE_IMAGE, SITE_DESCRIPTION, X_HANDLE } from '@/lib/social';
 
+/** Google tag for the live site (Google Analytics 4) */
+const GOOGLE_TAG_ID = 'G-DMF6YBPNWM';
+
 // Business identity for search engines and AI answers (schema.org Organization + WebSite)
 const ORGANIZATION_LD = {
   '@context': 'https://schema.org',
@@ -83,6 +86,21 @@ export default function RootLayout({
           <main className="flex-1">{children}</main>
           <Footer />
         </ThemeProvider>
+        {/* Google tag (GA4). Loads only on the live domain so test sites (pajasa.pajasa.com, localhost),
+            which run this same build, do not add visits to the live analytics. */}
+        <Script id="google-tag" strategy="afterInteractive">
+          {`
+            if (location.hostname === 'www.pajasaapartments.com') {
+              var g = document.createElement('script');
+              g.async = true;
+              g.src = 'https://www.googletagmanager.com/gtm.js?id=${GOOGLE_TAG_ID}';
+              document.head.appendChild(g);
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+            }
+          `}
+        </Script>
         <Script id="tawk-to-script" strategy="afterInteractive">
           {`
             var Tawk_API=Tawk_API||{}, Tawk_LoadStart=new Date();

@@ -67,7 +67,9 @@ const STATIC_PAGES = [
   '/privacy-policy/',
   '/cancellation-policy/',
   '/case-studies/',
+  '/case-studies/corporate-accommodation-near-mumbai-airport/',
   '/services/fractional-investment/',
+  '/services/airbnb-management/',
   '/terms-of-use/',
 ];
 
