@@ -442,23 +442,23 @@ export const MUMBAI_LANDING_HTML = `
         </table>
         <div class="space-y-3 px-1 pb-1 sm:hidden">
           <article class="rounded-xl border border-[#E6E1D6] border-l-4 border-l-[#E4A51B] bg-white px-4 py-5 text-sm">
-            <h4 class="font-bold text-base text-[#292929]">Private Room in 4 BHK Shared Apartment</h4>
+            <h3 class="font-bold text-base text-[#292929]">Private Room in 4 BHK Shared Apartment</h3>
             <dl class="mt-4 grid grid-cols-[108px_1fr] gap-y-3"><dt class="font-bold">Best for</dt><dd class="text-[#555555]">A solo traveller who wants a shared home</dd><dt class="font-bold">Example areas</dt><dd class="text-[#555555]">BKC</dd><dt class="font-bold">Nightly rate</dt><dd class="font-normal text-[#292929]">₹6,000–7,000</dd></dl>
           </article>
           <article class="rounded-xl border border-[#E6E1D6] border-l-4 border-l-[#E4A51B] bg-white px-4 py-5 text-sm">
-            <h4 class="font-bold text-base text-[#292929]">1 BHK Serviced Apartment</h4>
+            <h3 class="font-bold text-base text-[#292929]">1 BHK Serviced Apartment</h3>
             <dl class="mt-4 grid grid-cols-[108px_1fr] gap-y-3"><dt class="font-bold">Best for</dt><dd class="text-[#555555]">Professionals and couples</dd><dt class="font-bold">Example areas</dt><dd class="text-[#555555]">Hiranandani Gardens, Powai</dd><dt class="font-bold">Nightly rate</dt><dd class="font-normal text-[#292929]">₹8,000–9,000</dd></dl>
           </article>
           <article class="rounded-xl border border-[#E6E1D6] border-l-4 border-l-[#E4A51B] bg-white px-4 py-5 text-sm">
-            <h4 class="font-bold text-base text-[#292929]">Studio Serviced Apartment</h4>
+            <h3 class="font-bold text-base text-[#292929]">Studio Serviced Apartment</h3>
             <dl class="mt-4 grid grid-cols-[108px_1fr] gap-y-3"><dt class="font-bold">Best for</dt><dd class="text-[#555555]">Short trips and solo stays</dd><dt class="font-bold">Example areas</dt><dd class="text-[#555555]">Juhu</dd><dt class="font-bold">Nightly rate</dt><dd class="font-normal text-[#292929]">₹8,500–9,500</dd></dl>
           </article>
           <article class="rounded-xl border border-[#E6E1D6] border-l-4 border-l-[#E4A51B] bg-white px-4 py-5 text-sm">
-            <h4 class="font-bold text-base text-[#292929]">2 BHK Serviced Apartment</h4>
+            <h3 class="font-bold text-base text-[#292929]">2 BHK Serviced Apartment</h3>
             <dl class="mt-4 grid grid-cols-[108px_1fr] gap-y-3"><dt class="font-bold">Best for</dt><dd class="text-[#555555]">Two colleagues, families, extended stays</dd><dt class="font-bold">Example areas</dt><dd class="text-[#555555]">Powai, Lower Parel, Kalina, Goregaon</dd><dt class="font-bold">Nightly rate</dt><dd class="font-normal text-[#292929]">₹10,000–12,500</dd></dl>
           </article>
           <article class="rounded-xl border border-[#E6E1D6] border-l-4 border-l-[#E4A51B] bg-white px-4 py-5 text-sm">
-            <h4 class="font-bold text-base text-[#292929]">3 BHK Serviced Apartment</h4>
+            <h3 class="font-bold text-base text-[#292929]">3 BHK Serviced Apartment</h3>
             <dl class="mt-4 grid grid-cols-[108px_1fr] gap-y-3"><dt class="font-bold">Best for</dt><dd class="text-[#555555]">Teams and group bookings</dd><dt class="font-bold">Example areas</dt><dd class="text-[#555555]">Powai, Hiranandani</dd><dt class="font-bold">Nightly rate</dt><dd class="font-normal text-[#292929]">₹10,500–12,500</dd></dl>
           </article>
         </div>

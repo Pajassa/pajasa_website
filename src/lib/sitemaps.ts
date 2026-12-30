@@ -1,4 +1,5 @@
 import { BLOG_CATEGORIES, BLOG_CITIES } from '@/lib/blogTopics';
+import { GUEST_HOUSE_CITIES, GUEST_HOUSE_HUB, guestHousePath } from '@/data/guestHouseCities';
 import { unstable_cache } from 'next/cache';
 import { fetchSitePages, transformBackendProperty, getApiBaseUrl, type BackendCity, type BackendProperty } from '@/lib/api';
 import { listingsInLocation } from '@/lib/locationListings';
@@ -60,7 +61,11 @@ const STATIC_PAGES = [
   '/corporate/',
   '/about-us/',
   '/contact/',
+  GUEST_HOUSE_HUB,
+  ...GUEST_HOUSE_CITIES.map((c) => guestHousePath(c.slug)),
   '/terms-and-conditions/',
+  '/privacy-policy/',
+  '/cancellation-policy/',
   '/terms-of-use/',
 ];
 

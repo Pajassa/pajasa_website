@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { Poppins } from 'next/font/google';
 import { ArrowRight, Award, Globe2, LockKeyhole, Mail, Map, MapPin, Phone, Settings2, Star } from 'lucide-react';
 import { LOCATIONS_DATA } from '@/config/locationsData';
+import { GUEST_HOUSE_CITIES, GUEST_HOUSE_HUB, guestHousePath } from '@/data/guestHouseCities';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -78,8 +79,8 @@ const SERVICE_GROUPS: Group[] = [
   {
     id: 's-guest-house',
     label: 'Guest House Management',
-    href: '/services',
-    children: HUBS.map((h) => ({ label: `Guest House Management in ${h}`, href: hubHref(h) })),
+    href: GUEST_HOUSE_HUB,
+    children: GUEST_HOUSE_CITIES.map((c) => ({ label: `Guest House Management in ${c.name}`, href: guestHousePath(c.slug) })),
   },
   {
     id: 's-japanese-stays',
@@ -425,6 +426,8 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-center items-center gap-x-2 gap-y-1 text-center text-[11px] text-[#94a3af]">
           <span>© {new Date().getFullYear()} PAJASA Stay Solutions Pvt Ltd. All rights reserved.</span>
           <span>|</span><Link href="/terms-and-conditions/" className={linkCls}>Terms of Service</Link>
+          <span>|</span><Link href="/privacy-policy/" className={linkCls}>Privacy Policy</Link>
+          <span>|</span><Link href="/cancellation-policy/" className={linkCls}>Cancellation Policy</Link>
           <span>|</span><Link href="/sitemap_index.xml" className={linkCls}>Sitemap</Link>
         </div>
       </div>

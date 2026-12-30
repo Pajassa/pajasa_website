@@ -72,8 +72,7 @@ export const LEGACY_REDIRECTS: Redirect[] = [
   // Addresses without such a page are sent to /services/ by src/app/[countryCode]/[[...slug]]/page.tsx
   to('/why-us', '/about-us/'),
   to('/give-us-feedback', '/contact/'),
-  to('/privacy', '/terms-and-conditions/'),
-  to('/privacy-policy', '/terms-and-conditions/'),
+  to('/privacy', '/privacy-policy/'),
   ...WP_SYSTEM_PAGES.map((slug) => to(`/${slug}`, '/')),
 
   // City pages under old or duplicate addresses

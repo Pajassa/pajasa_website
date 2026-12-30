@@ -200,7 +200,11 @@ export async function BlogList({ page, q = '', category = '', heading }: { page:
       {/* 3A. First six articles */}
       <section className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-12 sm:py-16">
         {items.length ? (
-          <Grid blogs={top} />
+          <>
+            {/* Keeps the outline H1 → H2 → H3: the cards below are H3 */}
+            <h2 className="sr-only">Latest Articles</h2>
+            <Grid blogs={top} />
+          </>
         ) : (
           <div className="py-20 text-center">
             <p className={`${serif} text-2xl text-[#0B1F3A] mb-2`}>No matching articles found</p>
