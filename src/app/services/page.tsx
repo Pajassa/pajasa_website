@@ -49,10 +49,11 @@ const primaryServices = [
   },
 ];
 
-const otherServices = [
+// href: tiles with their own page link to it; the rest are plain tiles
+const otherServices: { title: string; icon: typeof KeyRound; href?: string }[] = [
   { title: 'Airbnb Management', icon: KeyRound },
-  { title: 'Guest house Management', icon: ClipboardPenLine },
-  { title: 'Fractional Investment', icon: PieChart },
+  { title: 'Guest house Management', icon: ClipboardPenLine, href: '/services/guest-house-management/' },
+  { title: 'Fractional Investment', icon: PieChart, href: '/services/fractional-investment/' },
   { title: 'Japanese Expat Stays', icon: Torus },
   { title: 'PAJASA Property Franchise', icon: Handshake },
   { title: 'Rental Agreement Registration', icon: ClipboardPenLine },
@@ -103,14 +104,22 @@ export default function ServicesPage() {
           <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Other Services</h2>
           <span className="mt-4 block h-1 w-12 rounded-full bg-[#f59111]" />
           <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {otherServices.map(({ title, icon: Icon }) => (
-              <div key={title} className="flex min-h-44 flex-col items-center justify-center rounded-2xl border border-[#eae6df] bg-[#faf9f6] px-4 py-6 text-center">
-                <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#fff7eb] text-[#f59111]">
-                  <Icon size={25} strokeWidth={2} aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 text-base font-semibold leading-snug">{title}</h3>
-              </div>
-            ))}
+            {otherServices.map(({ title, icon: Icon, href }) => {
+              const inner = (
+                <>
+                  <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#fff7eb] text-[#f59111]">
+                    <Icon size={25} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-5 text-base font-semibold leading-snug">{title}</h3>
+                </>
+              );
+              const tile = 'flex min-h-44 flex-col items-center justify-center rounded-2xl border border-[#eae6df] bg-[#faf9f6] px-4 py-6 text-center';
+              return href ? (
+                <Link key={title} href={href} className={`${tile} transition hover:border-[#f59111] hover:shadow-md hover:text-[#d67800]`}>{inner}</Link>
+              ) : (
+                <div key={title} className={tile}>{inner}</div>
+              );
+            })}
           </div>
         </div>
       </section>

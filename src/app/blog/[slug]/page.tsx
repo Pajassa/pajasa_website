@@ -126,10 +126,10 @@ export default async function BlogDetailPage({ params }: BlogDetailPageProps) {
           </div>
         </header>
 
-        {/* Featured Image */}
+        {/* Featured Image: shown whole at its own proportions (a fixed 16:9 box cropped the sides of 2:1 banners) */}
         {image && (
-          <div className="rounded-2xl overflow-hidden bg-slate-100 border border-[#E8E8E8] shadow-xs aspect-[16/9]">
-            <img src={image} alt={article.title} fetchPriority="high" className="w-full h-full object-cover" />
+          <div className="rounded-2xl overflow-hidden bg-slate-100 border border-[#E8E8E8] shadow-xs">
+            <img src={image} alt={article.title} fetchPriority="high" className="block w-full h-auto" />
           </div>
         )}
 

@@ -67,6 +67,7 @@ const STATIC_PAGES = [
   '/privacy-policy/',
   '/cancellation-policy/',
   '/case-studies/',
+  '/services/fractional-investment/',
   '/terms-of-use/',
 ];
 
