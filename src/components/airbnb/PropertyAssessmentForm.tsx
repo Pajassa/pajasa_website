@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { Send } from 'lucide-react';
 
 const EMAIL = 'info@pajasaapartments.com';
 const CITIES = ['Mumbai', 'Goa', 'Pune', 'Bangalore', 'Jaipur', 'Dubai', 'Other'];
@@ -12,8 +13,8 @@ export const PLANS = [
 ];
 
 const field =
-  'w-full px-4 py-2.5 rounded-lg bg-white border border-[#E6E1D6] text-base sm:text-sm text-[#1E3A4C] placeholder:text-[#8A8F98] focus:outline-none focus:ring-2 focus:ring-[#F59A16]/25 focus:border-[#F59A16] [color-scheme:light]';
-const label = 'block text-[11px] font-bold uppercase tracking-wider text-[#555555] mb-1.5';
+  "w-full px-4 py-3 rounded-xl bg-white border border-slate-200 text-base sm:text-sm text-[#22262c] placeholder:text-slate-400 outline-none focus:border-[#F59A16] focus:ring-2 focus:ring-[#F59A16]/20 transition-all [color-scheme:light]";
+const label = 'block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5';
 
 /**
  * Property assessment form: opens the visitor's email app with the request filled in (the site has no form backend).
@@ -59,28 +60,34 @@ export function PropertyAssessmentForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} onChange={() => setDraft(null)} aria-labelledby="assessment-form-heading" className="space-y-5">
-      <div>
-        <label htmlFor={`${id}-name`} className={label}>Full Name *</label>
-        <input id={`${id}-name`} name="name" required pattern=".*\S.*" maxLength={120} autoComplete="name" placeholder="Full Name" className={field} />
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+    <form onSubmit={onSubmit} onChange={() => setDraft(null)} aria-labelledby="assessment-form-heading" className="bg-white text-[#22262c] rounded-3xl p-7 sm:p-9 shadow-2xl">
+      <h3 id="assessment-form-heading" className="font-['Plus_Jakarta_Sans'] font-bold text-xl mb-6">Property Assessment Form</h3>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label htmlFor={`${id}-name`} className={label}>Full Name *</label>
+          <input id={`${id}-name`} name="name" required pattern=".*\S.*" maxLength={120} autoComplete="name" placeholder="e.g., Priya Nair" className={field} />
+        </div>
         <div>
           <label htmlFor={`${id}-email`} className={label}>Email Address *</label>
           <input id={`${id}-email`} name="email" type="email" required maxLength={254} autoComplete="email" placeholder="name@example.com" className={field} />
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <div>
           <label htmlFor={`${id}-phone`} className={label}>Phone Number *</label>
-          <input id={`${id}-phone`} name="phone" type="tel" required inputMode="tel" maxLength={20} pattern="[0-9+()\-\s]{7,20}" autoComplete="tel" placeholder="+91 98XXX XXXXX" className={field} />
+          <input id={`${id}-phone`} name="phone" type="tel" required inputMode="tel" maxLength={20} pattern="[0-9+()\-\s]{7,20}" autoComplete="tel" placeholder="+91 98765 43210" className={field} />
         </div>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
         <div>
           <label htmlFor={`${id}-city`} className={label}>City</label>
           <select id={`${id}-city`} name="city" className={field}>
             {CITIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
         <div>
           <label htmlFor={`${id}-type`} className={label}>Property Type</label>
           <select id={`${id}-type`} name="type" className={field}>
@@ -94,15 +101,19 @@ export function PropertyAssessmentForm() {
           </select>
         </div>
       </div>
-      <div>
+
+      <div className="mt-4">
         <label htmlFor={`${id}-notes`} className={label}>Notes (Optional)</label>
-        <textarea id={`${id}-notes`} name="notes" rows={3} maxLength={1500} placeholder="Location, size, furnishing, current listing link..." className={`${field} resize-none`} />
+        <textarea id={`${id}-notes`} name="notes" rows={3} maxLength={1500} placeholder="Tell us about bedrooms, locality, furnishing status, or rental goals..." className={`${field} resize-none`} />
       </div>
-      <button type="submit" className="w-full py-3 px-6 rounded-full bg-[#F59A16] hover:bg-[#E08905] text-[#1E3A4C] font-bold text-sm shadow-sm transition-colors cursor-pointer">
-        Request Property Assessment Quote
+
+      <button type="submit" className="w-full mt-6 py-3.5 px-6 rounded-xl bg-[#F59A16] hover:bg-[#E08905] text-white font-semibold text-sm sm:text-base shadow-lg shadow-[#F59A16]/20 transition-all flex items-center justify-center gap-2 cursor-pointer">
+        <span>Request Property Assessment Quote</span>
+        <Send className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
+
       {draft && (
-        <div className="space-y-2 rounded-xl border border-[#E8E8E8] bg-[#FAFAF8] p-3 text-sm text-[#3F3F3F]">
+        <div className="mt-4 space-y-2 rounded-xl border border-slate-200 bg-[#faf9f6] p-3 text-sm text-[#3F3F3F]">
           <p role="status">Your email app should open with the request filled in. Press send there to reach our team.</p>
           <a href={draft.href} className="inline-block font-semibold underline underline-offset-2">Reopen email</a>
           <details>

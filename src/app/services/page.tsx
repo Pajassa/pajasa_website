@@ -31,7 +31,7 @@ const cities = [
   { label: 'Goa', slug: 'goa' },
 ];
 
-const primaryServices = [
+const primaryServices: { title: string; icon: typeof House; description: string; cityLinks?: Record<string, string> }[] = [
   {
     title: 'Serviced Apartments',
     icon: House,
@@ -40,6 +40,12 @@ const primaryServices = [
   {
     title: 'Corporate Housing',
     icon: BriefcaseBusiness,
+    // city chips that open the corporate housing guide on the blog
+    cityLinks: {
+      mumbai: '/blog/corporate-housing-in-mumbai/',
+      pune: '/blog/corporate-housing-in-pune/',
+      bengaluru: '/blog/corporate-housing-in-bangalore/',
+    } as Record<string, string>,
     description: 'Comfortable, reliable accommodation for business travellers and teams, featuring centralized billing, valid B2B GST invoicing, flexible lease terms, and a dedicated point of contact tailored to your corporate travel desk.',
   },
   {
@@ -76,7 +82,7 @@ export default function ServicesPage() {
         </div>
 
         <div className="mt-16 grid gap-6 lg:grid-cols-3">
-          {primaryServices.map(({ title, icon: Icon, description }) => (
+          {primaryServices.map(({ title, icon: Icon, description, cityLinks }) => (
             <article key={title} className="flex h-full flex-col rounded-2xl border border-[#eae6df] bg-white p-8 shadow-sm sm:p-9">
               <span className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#fff7eb] text-[#f59111]">
                 <Icon size={26} strokeWidth={2} aria-hidden="true" />
@@ -87,7 +93,7 @@ export default function ServicesPage() {
                 <ul className="flex flex-wrap gap-2">
                   {cities.map((city) => (
                     <li key={city.slug}>
-                      <Link href={`/in/${city.slug}/`} className="inline-block rounded-md border border-[#eae6df] bg-[#f7f6f3] px-3 py-1.5 text-sm text-[#34383e] transition-colors hover:border-[#f59111] hover:text-[#d67800]">
+                      <Link href={cityLinks?.[city.slug] ?? `/in/${city.slug}/`} className="inline-block rounded-md border border-[#eae6df] bg-[#f7f6f3] px-3 py-1.5 text-sm text-[#34383e] transition-colors hover:border-[#f59111] hover:text-[#d67800]">
                         {city.label}
                       </Link>
                     </li>

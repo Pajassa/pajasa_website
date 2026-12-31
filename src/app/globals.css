@@ -194,3 +194,9 @@ a:focus-visible, button:focus-visible, input:not(.searchable-location-input):foc
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-7'/%3E%3C/svg%3E");
 }
 .city-landing input[type='checkbox']:focus-visible { outline: 2px solid #F59A16; outline-offset: 2px; }
+
+/* Airbnb management page: slow float for the hero metric cards */
+@keyframes ab-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}

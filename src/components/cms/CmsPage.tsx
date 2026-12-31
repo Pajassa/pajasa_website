@@ -9,7 +9,7 @@ import { absoluteUrl } from '@/lib/site';
 
 const ORANGE = '#f59111';
 const RICH =
-  'wp-content text-base leading-7 text-[#555a62] space-y-4 [&_a]:text-[#d67800] [&_a]:underline [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-[#22262c] [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-[#22262c] [&_h4]:font-bold [&_h4]:text-[#22262c] [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1 [&_img]:rounded-xl [&_img]:my-4 [&_strong]:text-[#22262c] [&_blockquote]:border-l-4 [&_blockquote]:border-[#f59111] [&_blockquote]:pl-4 [&_blockquote]:italic';
+  'wp-content text-base sm:text-[17px] leading-7 sm:leading-8 text-[#555a62] space-y-4 [&_a]:text-[#d67800] [&_a]:underline [&_h2]:text-2xl [&_h2]:font-extrabold [&_h2]:text-[#22262c] [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-[#22262c] [&_h4]:font-bold [&_h4]:text-[#22262c] [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5 [&_ul]:marker:text-[#f59111] [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1.5 [&_img]:rounded-xl [&_img]:my-4 [&_strong]:text-[#22262c] [&_blockquote]:border-l-4 [&_blockquote]:border-[#f59111] [&_blockquote]:pl-4 [&_blockquote]:italic';
 
 const stripHtml = (html = '') => html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const filled = <T extends { title?: string; text?: string; image_url?: string }>(items: T[] = []) =>
@@ -59,7 +59,7 @@ function SectionBody({ s, isFirst }: { s: PageSection; isFirst: boolean }) {
         <div className={`grid items-center gap-10 ${s.image_url ? 'lg:grid-cols-2' : ''}`}>
           <div className={s.image_url ? '' : 'mx-auto max-w-3xl text-center'}>
             {s.heading && <HeadingTag className="text-4xl font-extrabold tracking-tight text-[#22262c] sm:text-5xl">{s.heading}</HeadingTag>}
-            {stripHtml(s.text) && <div className={`${RICH} mt-6 text-lg`} dangerouslySetInnerHTML={{ __html: s.text! }} />}
+            {stripHtml(s.text) && <div className={`${RICH} mt-6 text-lg sm:text-lg`} dangerouslySetInnerHTML={{ __html: s.text! }} />}
             {s.subheading && <p className="mt-6 text-sm font-semibold uppercase tracking-[0.14em]" style={{ color: ORANGE }}>{s.subheading}</p>}
             <Button label={s.button_label} url={s.button_url} center={!s.image_url} />
           </div>
@@ -68,8 +68,9 @@ function SectionBody({ s, isFirst }: { s: PageSection; isFirst: boolean }) {
       );
     }
     case 'richtext':
+      // Full container width, so text sections line up with the hero, breadcrumb and card sections.
       return (
-        <div className="mx-auto max-w-4xl">
+        <div>
           <Heading text={s.heading} />
           {stripHtml(s.html) || /<img/i.test(s.html || '') ? <div className={`${RICH} ${s.heading ? 'mt-8' : ''}`} dangerouslySetInnerHTML={{ __html: s.html! }} /> : null}
         </div>

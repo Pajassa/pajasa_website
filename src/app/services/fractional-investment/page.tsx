@@ -1,15 +1,15 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import { ArrowRight, Building2, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { withPageSeo } from '@/lib/pageSeo';
 import { withSocial } from '@/lib/social';
 import { JsonLd, breadcrumbLd } from '@/lib/seo';
-import { InvestorDeckForm } from '@/components/fractional/InvestorDeckForm';
+import { DeckButton, FaqAccordion, InvestorDeckModal } from '@/components/fractional/FractionalInteractive';
 
-// Fractional investment page, from the approved Google Sites draft (wording kept as written).
+// Fractional investment page: structure, spacing and wording follow the approved Google Sites demo;
+// colours are the PAJASA theme (orange #F59A16, dark #22262c, cream #faf9f6).
 
 const PATH = '/services/fractional-investment/';
-const HERO = 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80';
+const HERO = 'https://dcdza1qr0mu11.cloudfront.net/uploads/wp-media/1798702045622-89cd67a2.webp';
 
 const base: Metadata = withSocial(
   {
@@ -66,19 +66,12 @@ const FAQS = [
   },
 ];
 
-const h2 = 'text-3xl sm:text-4xl font-extrabold text-[#3F3F3F] tracking-tight leading-tight';
-const body = 'text-sm sm:text-base text-[#555555] leading-relaxed';
-const eyebrow = 'text-[11px] font-bold uppercase tracking-widest text-[#D67800]';
-const bar = 'w-12 h-1 bg-[#F59A16] rounded-full';
-const btn = 'inline-flex items-center justify-center gap-2 rounded-full bg-[#F59A16] hover:bg-[#E08905] text-[#1E3A4C] text-sm font-bold shadow-sm transition-colors';
-
-function DeckButton({ className = '' }: { className?: string }) {
-  return (
-    <a href="#investor-deck" className={`${btn} px-7 py-3 ${className}`}>
-      Request Investor Deck <ArrowRight className="w-4 h-4" aria-hidden="true" />
-    </a>
-  );
-}
+const INK = 'text-[#22262c]';
+const MUTED = 'text-[#4B5563]';
+const EYEBROW = 'text-[11px] font-bold uppercase tracking-[0.16em] text-[#D67800] mb-2';
+const H2 = `text-2xl sm:text-[34px] font-extrabold ${INK} tracking-tight leading-snug`;
+const BLOCKS_IMG = 'https://dcdza1qr0mu11.cloudfront.net/uploads/wp-media/1798702041124-666d85be.webp';
+const PLATFORM_IMG = 'https://dcdza1qr0mu11.cloudfront.net/uploads/wp-media/1798702045622-89cd67a2.webp';
 
 export default function FractionalInvestmentPage() {
   const faqLd = {
@@ -88,195 +81,165 @@ export default function FractionalInvestmentPage() {
   };
 
   return (
-    <div className="bg-white text-[#555555]">
+    <div className={`bg-white ${INK} font-['Plus_Jakarta_Sans',system-ui,sans-serif] antialiased`}>
       <JsonLd data={[breadcrumbLd([['Home', '/'], ['Services', '/services/'], ['Fractional Investment', PATH]]), faqLd]} />
 
-      {/* 1. Hero */}
-      <section className="relative w-full overflow-hidden bg-[#1E2229] text-white">
-        <img src={HERO} alt="Modern serviced apartment building in an Indian business district" fetchPriority="high" className="absolute inset-0 w-full h-full object-cover object-center opacity-35" />
-        <div className="absolute inset-0 bg-linear-to-r from-[#181B20]/95 via-[#181B20]/80 to-[#181B20]/60" />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-36 pb-20 sm:pt-44 sm:pb-28">
-          <nav aria-label="Breadcrumb" className="text-xs text-slate-300 font-semibold mb-6">
-            <Link href="/" className="hover:text-[#F59A16]">Home</Link>
-            <span className="mx-2">/</span>
-            <Link href="/services/" className="hover:text-[#F59A16]">Services</Link>
-            <span className="mx-2">/</span>
-            <span className="text-white" aria-current="page">Fractional Investment</span>
-          </nav>
+      {/* 1. Hero: faded image flush right (top padding includes the fixed site header) */}
+      <section className="relative overflow-hidden bg-[#faf9f6] border-b border-[#E6E9E8]">
+        <div className="absolute inset-y-0 right-0 w-full lg:w-[65%] pointer-events-none" aria-hidden="true">
+          <img src={BLOCKS_IMG} alt="" fetchPriority="high" className="w-full h-full object-cover object-right opacity-40" />
+          <div className="absolute inset-0 bg-[linear-gradient(90deg,#faf9f6_0%,rgba(250,249,246,0.6)_35%,rgba(250,249,246,0)_100%)]" />
+        </div>
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-36 pb-16 sm:pt-40 sm:pb-20 lg:pt-44 lg:pb-24">
           <div className="max-w-3xl">
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#F59A16] mb-4">PAJASA Service Apartments</p>
-            <h1 className="text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight leading-[1.12]">
-              Fractional Investment in<br />
-              <span className="text-[#F59A16]">Service Apartments</span>
+            <div className="flex items-center gap-2">
+              <span className="w-2 h-2 rounded-full bg-[#F59A16] inline-block" aria-hidden="true" />
+              <span className="text-xs font-bold uppercase tracking-[0.15em] text-[#D67800]">PAJASA SERVICE APARTMENTS</span>
+            </div>
+            <h1 className={`text-4xl sm:text-5xl lg:text-[3.5rem] font-extrabold ${INK} leading-[1.1] tracking-tight mt-4`}>
+              Fractional Investment in<br />Service Apartments
             </h1>
-            <p className="mt-5 text-base sm:text-lg text-slate-200 leading-relaxed max-w-2xl">
+            <p className={`text-base sm:text-lg ${MUTED} max-w-xl mt-5 leading-relaxed`}>
               Access institutional-grade, corporate-leased serviced apartments in prime Indian business hubs through fractional co-ownership — combining steady rental income, long-term appreciation, and hands-free management.
             </p>
-            <DeckButton className="mt-8" />
+            <DeckButton className={`bg-white hover:bg-gray-50 ${INK} font-semibold text-sm sm:text-base px-7 py-3.5 rounded-full shadow-md border border-gray-100 inline-flex items-center gap-2 transition mt-8 cursor-pointer`}>
+              <span>Request Investor Deck</span>
+              <span aria-hidden="true" className="text-[#F59A16]">&rarr;</span>
+            </DeckButton>
           </div>
         </div>
       </section>
 
-      {/* 2. What is / why growing */}
-      <section className="py-16 lg:py-20 border-b border-[#EFEAE0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
-          <div className="space-y-4">
-            <div className={bar} />
-            <h2 className={h2}>What is Fractional Real Estate Investment?</h2>
-            <p className={body}>
-              Fractional real estate investment involves multiple investors pooling their money to collectively purchase a property. Each investor owns a fraction of the property proportional to their investment. This model is facilitated by specialized platforms that handle the pooling of funds, acquisition of properties, and management of assets, ensuring a seamless investment process.
-            </p>
-          </div>
-          <div className="space-y-4">
-            <div className={bar} />
-            <h2 className={h2}>Why Fractional Real Estate Investment is Growing in India</h2>
-            <p className={body}>
-              The demand for fractional property ownership has increased significantly as investors look for affordable ways to access premium assets. Instead of purchasing an entire property, investors participate in the co-ownership of property, making it possible to invest in commercial property and serviced apartments with a much lower capital requirement.
-            </p>
-            <p className={body}>
-              Professionally managed real estate investment platforms have made the process simple, transparent, and accessible for salaried professionals, business owners, NRIs, and first-time investors.
-            </p>
+      {/* 2. What is / Why it's growing */}
+      <section className="bg-white py-16 sm:py-24">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="lg:col-span-6 space-y-8">
+              <div>
+                <h2 className={`text-2xl sm:text-[32px] font-extrabold ${INK} tracking-tight leading-[1.18] mb-3.5`}>What is Fractional Real Estate Investment?</h2>
+                <p className={`text-sm sm:text-[15px] ${MUTED} leading-relaxed`}>
+                  Fractional real estate investment involves multiple investors pooling their money to collectively purchase a property. Each investor owns a fraction of the property proportional to their investment. This model is facilitated by specialized platforms that handle the pooling of funds, acquisition of properties, and management of assets, ensuring a seamless investment process.
+                </p>
+              </div>
+              <div>
+                <h2 className={`text-2xl sm:text-[32px] font-extrabold ${INK} tracking-tight leading-[1.18] mb-3.5`}>Why Fractional Real Estate Investment is Growing in India</h2>
+                <p className={`text-sm sm:text-[15px] ${MUTED} leading-relaxed mb-3.5`}>
+                  The demand for fractional property ownership has increased significantly as investors look for affordable ways to access premium assets. Instead of purchasing an entire property, investors participate in the co-ownership of property, making it possible to invest in commercial property and serviced apartments with a much lower capital requirement.
+                </p>
+                <p className={`text-sm sm:text-[15px] ${MUTED} leading-relaxed`}>
+                  Professionally managed real estate investment platforms have made the process simple, transparent, and accessible for salaried professionals, business owners, NRIs, and first-time investors.
+                </p>
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <div className="rounded-2xl overflow-hidden border border-[#E6E9E8] shadow-[0_10px_30px_rgba(34,38,44,0.06)] bg-[#faf9f6] aspect-[16/11]">
+                <img src={BLOCKS_IMG} alt="Building Blocks of Property Investment" loading="lazy" decoding="async" className="w-full h-full object-cover rounded-2xl" />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Due diligence checklist */}
-      <section className="py-16 lg:py-20 bg-[#FAFAF8] border-b border-[#EFEAE0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          <div className="lg:col-span-5 space-y-4">
-            <p className={eyebrow}>Due Diligence Checklist</p>
-            <h2 className={h2}>How to Choose a Real Estate Investment Platform</h2>
-            <p className={body}>
-              Selecting the right real estate investment platform is one of the most important decisions you’ll make. Comparing multiple platforms against the criteria below can help you identify the best fractional ownership platform in India based on your investment objectives.
-            </p>
-          </div>
-          <ul className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            {CHECKLIST.map((item) => (
-              <li key={item} className="flex items-center gap-3 rounded-xl bg-white border border-[#EFEAE0] px-4 py-3.5 text-sm font-semibold text-[#3F3F3F] shadow-sm">
-                <CheckCircle2 className="w-5 h-5 shrink-0 text-[#F59A16]" aria-hidden="true" />
-                {item}
+      {/* 3. Due diligence checklist (3×3) */}
+      <section className="bg-[#faf9f6] border-y border-[#E6E9E8] py-16 sm:py-24">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <p className={EYEBROW}>DUE DILIGENCE CHECKLIST</p>
+          <h2 className={`${H2} mb-3`}>How to Choose a Real Estate Investment Platform</h2>
+          <p className={`text-sm sm:text-[15px] ${MUTED} leading-relaxed max-w-3xl mb-10`}>
+            Selecting the right real estate investment platform is one of the most important decisions you&apos;ll make. Comparing multiple platforms against the criteria below can help you identify the best fractional ownership platform in India based on your investment objectives.
+          </p>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+            {CHECKLIST.map((t) => (
+              <li key={t} className="bg-white border border-[#E6E9E8] rounded-xl p-4 sm:p-5 flex items-center gap-3.5 shadow-[0_2px_6px_rgba(34,38,44,0.03)]">
+                <span className="w-8 h-8 rounded-lg bg-[#FFF7EB] text-[#F59A16] flex items-center justify-center shrink-0">
+                  <Check className="w-4 h-4" strokeWidth={2.5} aria-hidden="true" />
+                </span>
+                <span className={`text-sm sm:text-[15px] font-semibold ${INK}`}>{t}</span>
               </li>
             ))}
           </ul>
         </div>
       </section>
 
-      {/* 4. How it works */}
-      <section className="py-16 lg:py-20 border-b border-[#EFEAE0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className={eyebrow}>Step-by-Step Model</p>
-          <h2 className={`${h2} mt-2`}>How Does Fractional Real Estate Investment Work?</h2>
-          <ol className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* 4. Step-by-step model */}
+      <section className="bg-white py-16 sm:py-24">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <p className={EYEBROW}>STEP-BY-STEP MODEL</p>
+          <h2 className={`${H2} mb-10`}>How Does Fractional Real Estate Investment Work?</h2>
+          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {STEPS.map((s, i) => (
-              <li key={s.title} className="relative rounded-2xl border border-[#EFEAE0] bg-white p-6 shadow-[0_8px_28px_rgba(15,23,42,0.05)]">
-                <span className="flex w-10 h-10 items-center justify-center rounded-full bg-[#F59A16] text-[#1E3A4C] font-extrabold" aria-hidden="true">{i + 1}</span>
-                <h3 className="mt-4 text-lg font-bold text-[#3F3F3F]">{s.title}</h3>
-                <p className="mt-2 text-sm text-[#555555] leading-relaxed">{s.text}</p>
+              <li key={s.title} className="bg-white border border-[#E6E9E8] rounded-2xl p-6 shadow-[0_2px_8px_rgba(34,38,44,0.02)]">
+                <span className="w-9 h-9 rounded-full bg-[#F59A16] text-white text-sm font-bold flex items-center justify-center mb-5" aria-hidden="true">{i + 1}</span>
+                <h3 className={`text-base sm:text-lg font-bold ${INK} mb-2.5`}>{s.title}</h3>
+                <p className={`text-sm ${MUTED} leading-relaxed`}>{s.text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      {/* 5. Advantages */}
-      <section className="py-16 lg:py-20 bg-[#1E2229] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className="text-[11px] font-bold uppercase tracking-widest text-[#F59A16]">Key Benefits</p>
-          <h2 className="mt-2 text-3xl sm:text-4xl font-extrabold tracking-tight">Advantages of Fractional Real Estate Investment</h2>
-          <ul className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {BENEFITS.map((b, i) => (
-              <li key={b.title} className="rounded-2xl bg-white/5 border border-white/10 p-6">
-                <span className="text-sm font-extrabold text-[#F59A16]" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-                <h3 className="mt-2 text-lg font-bold">{b.title}</h3>
-                <p className="mt-2 text-sm text-slate-300 leading-relaxed">{b.text}</p>
-              </li>
-            ))}
-          </ul>
+      {/* 5. Key benefits (bento grid: last card spans two columns) */}
+      <section className="bg-[#faf9f6] border-y border-[#E6E9E8] py-16 sm:py-24">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-10">
+          <p className={EYEBROW}>KEY BENEFITS</p>
+          <h2 className={`${H2} mb-10`}>Advantages of Fractional Real Estate Investment</h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {BENEFITS.map((b, i) => {
+              const last = i === BENEFITS.length - 1;
+              return (
+                <div key={b.title} className={`bg-white border border-[#E6E9E8] rounded-2xl p-6 sm:p-7 ${last ? 'md:col-span-2' : ''}`}>
+                  <span className="inline-block px-2.5 py-1 rounded-lg bg-[#FFF7EB] text-[#D67800] text-xs font-extrabold mb-4">{String(i + 1).padStart(2, '0')}</span>
+                  <h3 className={`text-lg font-bold ${INK} mb-2.5`}>{b.title}</h3>
+                  <p className={`text-sm ${MUTED} leading-relaxed ${last ? 'max-w-2xl' : ''}`}>{b.text}</p>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* 6. PAJASA platform */}
-      <section className="py-16 lg:py-20 border-b border-[#EFEAE0]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
-          <p className={eyebrow}>PAJASA Platform</p>
-          <h2 className={h2}>PAJASA’s Fractional Real Estate Investment Platform</h2>
-          <p className={body}>
-            PAJASA’s fractional real estate investment platform represents a transformative approach to property investment, making it more accessible and flexible for individual investors. By allowing users to invest in fractions of real estate assets, PAJASA democratizes the property market, enabling investors to diversify their portfolios without the need for substantial capital outlays.
-          </p>
-          <p className={body}>
-            The platform offers a streamlined process where investors can buy and sell shares in real estate assets, benefiting from rental income and potential appreciation while spreading risk across multiple properties. Combining technology with real estate expertise, PAJASA focuses primarily on investment in corporate{' '}
-            <Link href="/in/mumbai/" className="font-semibold text-[#3F3F3F] underline decoration-[#F59A16] underline-offset-4 hover:text-[#D67800]">serviced apartments in Mumbai</Link>{' '}
-            alongside upcoming opportunities in{' '}
-            <Link href="/in/hyderabad/" className="font-semibold text-[#3F3F3F] underline decoration-[#F59A16] underline-offset-4 hover:text-[#D67800]">Hyderabad</Link>.
-          </p>
-          <DeckButton />
+      {/* 6. PAJASA platform card */}
+      <section className="py-8 lg:py-10 px-4 sm:px-6 lg:px-8 bg-white">
+        <div className="max-w-6xl mx-auto bg-[#22262c] rounded-[2rem] overflow-hidden shadow-xl p-6 sm:p-8 lg:p-10 relative">
+          <div className="absolute -top-20 -right-20 w-72 h-72 rounded-full bg-[#F59A16]/15 blur-3xl pointer-events-none" aria-hidden="true" />
+          <div className="relative grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-10 items-center">
+            <div>
+              <span className="border border-white/25 bg-white/10 text-white text-xs font-medium px-3.5 py-1 rounded-full inline-block mb-3">PAJASA Platform</span>
+              <h2 className="text-2xl md:text-3xl font-bold text-white leading-tight mb-3">PAJASA’s Fractional Real Estate Investment Platform</h2>
+              <div className="space-y-3 text-white/85 text-sm leading-relaxed">
+                <p>
+                  PAJASA’s fractional real estate investment platform represents a transformative approach to property investment, making it more accessible and flexible for individual investors. By allowing users to invest in fractions of real estate assets, PAJASA democratizes the property market, enabling investors to diversify their portfolios without the need for substantial capital outlays.
+                </p>
+                <p>
+                  The platform offers a streamlined process where investors can buy and sell shares in real estate assets, benefiting from rental income and potential appreciation while spreading risk across multiple properties. Combining technology with real estate expertise, PAJASA focuses primarily on <strong className="text-white font-semibold">investment in corporate serviced apartments in Mumbai</strong> alongside <strong className="text-white font-semibold">upcoming opportunities in Hyderabad</strong>.
+                </p>
+              </div>
+              <DeckButton className="mt-5 bg-[#F59A16] text-white hover:bg-[#E08905] font-semibold px-6 py-3 rounded-lg inline-flex items-center gap-2 transition shadow-md cursor-pointer">
+                <span>Request Investor Deck</span>
+                <span aria-hidden="true">&rarr;</span>
+              </DeckButton>
+            </div>
+            <div>
+              <div className="rounded-2xl overflow-hidden shadow-2xl border border-white/10 w-full max-w-[440px] lg:max-w-[460px] mx-auto lg:ml-auto">
+                <img src={PLATFORM_IMG} alt="PAJASA fractional investment in real estate: own a share, earn like an owner" loading="lazy" decoding="async" width={1280} height={1170} className="w-full h-auto rounded-2xl block" />
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* 7. FAQ */}
-      <section className="py-16 lg:py-20 bg-[#FAFAF8] border-b border-[#EFEAE0]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <p className={eyebrow}>Common Questions</p>
-          <h2 className={`${h2} mt-2`}>Frequently Asked Questions</h2>
-          <div className="mt-8 space-y-3">
-            {FAQS.map((f, i) => (
-              <details key={f.q} className="group rounded-xl bg-white border border-[#EFEAE0] shadow-sm open:border-[#F59A16]/50">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm sm:text-base font-bold text-[#3F3F3F]">
-                  <h3>{i + 1}. {f.q}</h3>
-                  <span className="text-xl text-[#F59A16] transition-transform group-open:rotate-45" aria-hidden="true">+</span>
-                </summary>
-                <p className={`${body} px-5 pb-5`}>{f.a}</p>
-              </details>
-            ))}
+      <section className="bg-[#faf9f6] border-t border-[#E6E9E8] py-16 sm:py-24">
+        <div className="max-w-3xl mx-auto px-5 sm:px-8">
+          <div className="text-center mb-10">
+            <p className={EYEBROW}>COMMON QUESTIONS</p>
+            <h2 className={H2}>Frequently Asked Questions</h2>
           </div>
+          <FaqAccordion items={FAQS} />
         </div>
       </section>
 
-      {/* 8. Contact + investor deck form */}
-      <section id="investor-deck" className="scroll-mt-24 py-16 lg:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          <div className="lg:col-span-5 space-y-6">
-            <div>
-              <h2 className={h2}>PAJASA Service Apartments</h2>
-              <p className={`${body} mt-3`}>
-                Corporate hospitality &amp; managed serviced apartments across India. Reach out to learn more about fractional real estate investment opportunities.
-              </p>
-            </div>
-            <ul className="space-y-4">
-              {[
-                { icon: Mail, title: 'Email', content: <a href="mailto:info@pajasaapartments.com" className="hover:text-[#F59A16]">info@pajasaapartments.com</a> },
-                { icon: Phone, title: 'Phone', content: <a href="tel:+917738777602" className="hover:text-[#F59A16]">+91 77387 77602</a> },
-                {
-                  icon: MapPin,
-                  title: 'Registered Address',
-                  content: <span>PAJASA Stay Solutions Pvt Ltd, HD 183, C20, We Work Enam Sambhav, G Block Road, Bandra Kurla Complex, Bandra East, Mumbai, Maharashtra, 400051</span>,
-                },
-              ].map(({ icon: Icon, title, content }) => (
-                <li key={title} className="flex items-start gap-4 p-4 rounded-xl bg-white border border-[#EFEAE0] shadow-sm">
-                  <span className="w-10 h-10 rounded-lg bg-[#FFF7EB] text-[#F59A16] flex items-center justify-center shrink-0">
-                    <Icon className="w-5 h-5" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#3F3F3F]">{title}</p>
-                    <p className="text-sm text-[#555555] mt-0.5">{content}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="lg:col-span-7">
-            <div className="bg-white rounded-2xl border border-[#EFEAE0] shadow-[0_14px_34px_-12px_rgba(15,23,42,0.08)] p-6 sm:p-8">
-              <div className="flex items-center gap-3 mb-6">
-                <span className="w-10 h-10 rounded-lg bg-[#FFF7EB] text-[#F59A16] flex items-center justify-center">
-                  <Building2 className="w-5 h-5" aria-hidden="true" />
-                </span>
-                <h2 id="deck-heading" className="text-xl sm:text-2xl font-extrabold text-[#3F3F3F]">Request Investor Deck</h2>
-              </div>
-              <InvestorDeckForm />
-            </div>
-          </div>
-        </div>
-      </section>
+      <InvestorDeckModal />
     </div>
   );
 }

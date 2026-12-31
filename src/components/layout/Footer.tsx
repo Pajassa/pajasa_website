@@ -57,6 +57,13 @@ const CITY_GROUPS: Group[] = (india?.cities ?? []).flatMap((city) => {
 const HUBS = ['Mumbai', 'Pune', 'New Delhi', 'Hyderabad', 'Chennai', 'Goa', 'Bengaluru'];
 const hubHref = (name: string) => `/in/${name.toLowerCase().replace(/\s+/g, '-')}/`;
 
+// Corporate housing city guides on the blog; other cities keep the city page.
+const CORPORATE_HOUSING_BLOGS: Record<string, string> = {
+  Mumbai: '/blog/corporate-housing-in-mumbai/',
+  Pune: '/blog/corporate-housing-in-pune/',
+  Bengaluru: '/blog/corporate-housing-in-bangalore/',
+};
+
 const SERVICE_GROUPS: Group[] = [
   {
     id: 's-service-apartments',
@@ -68,7 +75,7 @@ const SERVICE_GROUPS: Group[] = [
     id: 's-corporate-housing',
     label: 'Corporate Housing',
     href: '/corporate',
-    children: HUBS.map((h) => ({ label: `Corporate Housing in ${h}`, href: hubHref(h) })),
+    children: HUBS.map((h) => ({ label: `Corporate Housing in ${h}`, href: CORPORATE_HOUSING_BLOGS[h] ?? hubHref(h) })),
   },
   {
     id: 's-property-management',
