@@ -62,7 +62,7 @@ const otherServices: { title: string; icon: typeof KeyRound; href?: string }[] =
   { title: 'Fractional Investment', icon: PieChart, href: '/services/fractional-investment/' },
   { title: 'Japanese Expat Stays', icon: Torus },
   { title: 'PAJASA Property Franchise', icon: Handshake },
-  { title: 'Rental Agreement Registration', icon: ClipboardPenLine },
+  { title: 'Online Rental Agreement', icon: ClipboardPenLine, href: '/services/online-rental-agreement/' },
 ];
 
 export default function ServicesPage() {

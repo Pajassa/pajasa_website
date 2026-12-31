@@ -70,6 +70,7 @@ const STATIC_PAGES = [
   '/case-studies/corporate-accommodation-near-mumbai-airport/',
   '/services/fractional-investment/',
   '/services/airbnb-management/',
+  '/services/online-rental-agreement/',
   '/terms-of-use/',
 ];
 
